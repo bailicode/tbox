@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/bailicode/saber/internal/cli"
+	"github.com/bailicode/tbox/internal/cli"
 )
 
 func TestProxyValidationAndSelfLoop(t *testing.T) {
@@ -134,7 +134,7 @@ func TestProxyHalfCloseLargePayloadAndStats(t *testing.T) {
 		t.Fatalf("unexpected ProxyStats: %+v", stats)
 	}
 
-	// Test full Cobra `saber proxy --json` graceful context shutdown
+	// Test full Cobra `tbox proxy --json` graceful context shutdown
 	cmdCtx, cmdCancel := context.WithCancel(context.Background())
 	root := cli.NewRootCmd()
 	var outBuf, errBuf bytes.Buffer
@@ -149,7 +149,7 @@ func TestProxyHalfCloseLargePayloadAndStats(t *testing.T) {
 	time.Sleep(80 * time.Millisecond)
 	cmdCancel()
 	if cErr := <-cmdDone; cErr != nil {
-		t.Fatalf("saber proxy --json failed: %v", cErr)
+		t.Fatalf("tbox proxy --json failed: %v", cErr)
 	}
 	var jsonStats ProxyStats
 	if uErr := json.Unmarshal(outBuf.Bytes(), &jsonStats); uErr != nil {

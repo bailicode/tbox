@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/bailicode/saber/internal/cli"
+	"github.com/bailicode/tbox/internal/cli"
 )
 
 const snowflakeJSONFixture = `{
@@ -28,7 +28,7 @@ func TestJSONFormatCompactSortKeysAndSnowflakePrecision(t *testing.T) {
 	// 1. Default pretty-print preserves original key order (z_url before a_id) AND 64-bit snowflake integers
 	prettyOut, errOut, code, err := execRoot(t, snowflakeJSONFixture, true, "json")
 	if code != cli.ExitOK || err != nil || errOut != "" {
-		t.Fatalf("saber json pretty failed: code=%d err=%v stderr=%q", code, err, errOut)
+		t.Fatalf("tbox json pretty failed: code=%d err=%v stderr=%q", code, err, errOut)
 	}
 	for _, exact := range []string{
 		"1872509384759283713",
@@ -48,7 +48,7 @@ func TestJSONFormatCompactSortKeysAndSnowflakePrecision(t *testing.T) {
 	// 2. --sort-keys sorts keys recursively (a_id -> data -> max_u64 -> z_url) while keeping 64-bit precision
 	sortedOut, _, code, err := execRoot(t, snowflakeJSONFixture, true, "json", "--sort-keys", "--indent", "4")
 	if code != cli.ExitOK || err != nil {
-		t.Fatalf("saber json --sort-keys failed: %v", err)
+		t.Fatalf("tbox json --sort-keys failed: %v", err)
 	}
 	posA := strings.Index(sortedOut, `"a_id": 1872509384759283713`)
 	posD := strings.Index(sortedOut, `"data": {`)
@@ -64,7 +64,7 @@ func TestJSONFormatCompactSortKeysAndSnowflakePrecision(t *testing.T) {
 	// 3. -c/--compact produces single-line minified JSON without HTML escaping or precision loss
 	compactOut, _, code, err := execRoot(t, snowflakeJSONFixture, true, "json", "-c")
 	if code != cli.ExitOK || err != nil {
-		t.Fatalf("saber json -c failed: %v", err)
+		t.Fatalf("tbox json -c failed: %v", err)
 	}
 	trimmedCompact := strings.TrimSuffix(compactOut, "\n")
 	if strings.Contains(trimmedCompact, "\n") {
@@ -175,7 +175,7 @@ func TestJSONPathQueryAndRawOutput(t *testing.T) {
 }
 
 func TestJSONToYAMLAndFromYAMLLosslessRoundtrip(t *testing.T) {
-	inputJSON := `{"service":"saber","snowflake":1872509384759283713,"str_num":"12345","ports":[8080,8443]}`
+	inputJSON := `{"service":"tbox","snowflake":1872509384759283713,"str_num":"12345","ports":[8080,8443]}`
 
 	// 1. JSON -> YAML preserves 64-bit integer as unquoted YAML int (not float, not quoted string)
 	yamlOut, errOut, code, err := execRoot(t, "", false, "json", inputJSON, "--to-yaml")
@@ -287,7 +287,7 @@ func TestJSONFileBOMValidateAndErrorCodes(t *testing.T) {
 		t.Fatalf("readJSONCommandInput(nil stdin) ExitCode = %d, want %d", cli.ExitCode(err), cli.ExitUsage)
 	}
 
-	// Positional file path fallback (`saber json bom.json`) when argument is not a JSON literal
+	// Positional file path fallback (`tbox json bom.json`) when argument is not a JSON literal
 	posOut, _, code, err := execRoot(t, "", false, "json", bomFile, "-g", "id", "-r")
 	if code != cli.ExitOK || err != nil || strings.TrimSpace(posOut) != "1872509384759283713" {
 		t.Fatalf("positional file fallback failed: code=%d err=%v out=%q", code, err, posOut)
@@ -295,11 +295,11 @@ func TestJSONFileBOMValidateAndErrorCodes(t *testing.T) {
 
 	// YAML positional file fallback
 	yamlFile := filepath.Join(tmpDir, "cfg.yaml")
-	if err := os.WriteFile(yamlFile, []byte("name: saber\nid: 1872509384759283713\n"), 0o600); err != nil {
+	if err := os.WriteFile(yamlFile, []byte("name: tbox\nid: 1872509384759283713\n"), 0o600); err != nil {
 		t.Fatalf("WriteFile: %v", err)
 	}
 	yOut, _, code, err := execRoot(t, "", false, "json", "-y", yamlFile, "-c")
-	if code != cli.ExitOK || err != nil || strings.TrimSpace(yOut) != `{"name":"saber","id":1872509384759283713}` {
+	if code != cli.ExitOK || err != nil || strings.TrimSpace(yOut) != `{"name":"tbox","id":1872509384759283713}` {
 		t.Fatalf("YAML positional file fallback failed: code=%d err=%v out=%q", code, err, yOut)
 	}
 

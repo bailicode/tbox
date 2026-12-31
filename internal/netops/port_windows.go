@@ -13,7 +13,7 @@ import (
 	"strconv"
 	"unsafe"
 
-	"github.com/bailicode/saber/internal/cli"
+	"github.com/bailicode/tbox/internal/cli"
 	"golang.org/x/sys/windows"
 )
 

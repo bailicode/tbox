@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/bailicode/saber/internal/cli"
+	"github.com/bailicode/tbox/internal/cli"
 )
 
 func TestPassTypesMixGuaranteeAndNoDefaultFileClutter(t *testing.T) {
@@ -26,7 +26,7 @@ func TestPassTypesMixGuaranteeAndNoDefaultFileClutter(t *testing.T) {
 	// 1. Default run MUST NOT create password.txt or any file in working directory!
 	stdout, stderr, code, err := execRoot(t, "", "pass")
 	if code != cli.ExitOK || err != nil || stderr != "" {
-		t.Fatalf("saber pass failed (code=%d): %v stderr=%q", code, err, stderr)
+		t.Fatalf("tbox pass failed (code=%d): %v stderr=%q", code, err, stderr)
 	}
 	tok := strings.TrimSpace(stdout)
 	if len(tok) != 16 {
@@ -34,7 +34,7 @@ func TestPassTypesMixGuaranteeAndNoDefaultFileClutter(t *testing.T) {
 	}
 	entries, _ := os.ReadDir(tmp)
 	if len(entries) != 0 {
-		t.Fatalf("saber pass created unwanted files in cwd: %v", entries)
+		t.Fatalf("tbox pass created unwanted files in cwd: %v", entries)
 	}
 
 	// 2. Verify type=mix (len >= 4) ALWAYS includes uppercase, lowercase, digit, symbol,

@@ -12,7 +12,7 @@ import (
 
 	"golang.org/x/sys/unix"
 
-	"github.com/bailicode/saber/internal/cli"
+	"github.com/bailicode/tbox/internal/cli"
 )
 
 func collectHostSnapshot(ctx context.Context, _ float64, opts *cli.GlobalOptions, errW io.Writer) (HostSnapshot, error) {

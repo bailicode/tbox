@@ -12,7 +12,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/bailicode/saber/internal/cli"
+	"github.com/bailicode/tbox/internal/cli"
 )
 
 // ProcessInfo describes a single OS process entry.
@@ -52,7 +52,7 @@ func defaultPsDeps() psDeps {
 	}
 }
 
-// NewPsCmd constructs the `saber ps` command and its `kill` subcommand.
+// NewPsCmd constructs the `tbox ps` command and its `kill` subcommand.
 func NewPsCmd(opts *cli.GlobalOptions) *cobra.Command {
 	return newPsCmdWithDeps(opts, defaultPsDeps())
 }
@@ -67,13 +67,13 @@ func newPsCmdWithDeps(opts *cli.GlobalOptions, deps psDeps) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "ps [pattern]",
 		Short: "Search processes, rank CPU/memory usage, and safely terminate targets",
-		Long:  "List and filter running OS processes ranked by memory, CPU, PID, or name. Use 'saber ps kill' to terminate safely.",
+		Long:  "List and filter running OS processes ranked by memory, CPU, PID, or name. Use 'tbox ps kill' to terminate safely.",
 		Example: strings.Join([]string{
-			"  saber ps",
-			"  saber ps node --sort mem -n 10",
-			"  saber ps \"python|go\" --regex --sort cpu",
-			"  saber ps kill 1234",
-			"  saber ps kill node --all -y",
+			"  tbox ps",
+			"  tbox ps node --sort mem -n 10",
+			"  tbox ps \"python|go\" --regex --sort cpu",
+			"  tbox ps kill 1234",
+			"  tbox ps kill node --all -y",
 		}, "\n"),
 		Args: cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -185,7 +185,7 @@ func newPsKillCmd(opts *cli.GlobalOptions, deps psDeps) *cobra.Command {
 					return cli.NewExitErrorf(cli.ExitConflict, "refusing to terminate protected system PID %d", pid)
 				}
 				if pid == selfPID {
-					return cli.NewExitErrorf(cli.ExitConflict, "refusing to terminate current saber process (PID %d)", pid)
+					return cli.NewExitErrorf(cli.ExitConflict, "refusing to terminate current tbox process (PID %d)", pid)
 				}
 
 				procs, listErr := deps.listProcs(ctx)
@@ -237,7 +237,7 @@ func newPsKillCmd(opts *cli.GlobalOptions, deps psDeps) *cobra.Command {
 				matches = append(matches, p)
 			}
 			if len(matches) == 0 && sawSelf {
-				return cli.NewExitErrorf(cli.ExitConflict, "refusing to terminate current saber process (PID %d)", selfPID)
+				return cli.NewExitErrorf(cli.ExitConflict, "refusing to terminate current tbox process (PID %d)", selfPID)
 			}
 
 			sortProcesses(matches, "pid")

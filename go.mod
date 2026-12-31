@@ -1,4 +1,4 @@
-module github.com/bailicode/saber
+module github.com/bailicode/tbox
 
 go 1.25.0
 

@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/bailicode/saber/internal/cli"
+	"github.com/bailicode/tbox/internal/cli"
 	"github.com/spf13/cobra"
 )
 
@@ -38,7 +38,7 @@ type KillResult struct {
 	Killed  bool     `json:"killed"`
 }
 
-// NewPortCmd constructs the `saber port` command and its `kill` subcommand.
+// NewPortCmd constructs the `tbox port` command and its `kill` subcommand.
 func NewPortCmd(opts *cli.GlobalOptions) *cobra.Command {
 	var (
 		tcpFlag    bool
@@ -441,7 +441,7 @@ func validateKillTargets(entries []PortEntry, selfPID int) ([]KillTarget, error)
 		if e.PID == selfPID {
 			return nil, cli.NewExitErrorf(
 				cli.ExitConflict,
-				"refusing to terminate current saber process PID %d on port %d",
+				"refusing to terminate current tbox process PID %d on port %d",
 				e.PID, e.Port,
 			)
 		}

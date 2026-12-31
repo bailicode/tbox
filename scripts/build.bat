@@ -1,11 +1,11 @@
 @echo off
 setlocal EnableDelayedExpansion
 chcp 65001 >nul
-cd /d "%~dp0"
+cd /d "%~dp0.."
 
-set "APP_NAME=saber"
+set "APP_NAME=tbox"
 set "OUT_DIR=output"
-set "PKG=github.com/bailicode/saber/internal/cli"
+set "PKG=github.com/bailicode/tbox/internal/cli"
 
 set "GIT_COMMIT=dev"
 for /f "delims=" %%i in ('git rev-parse --short HEAD 2^>nul') do set "GIT_COMMIT=%%i"
@@ -23,7 +23,7 @@ if not "%~1"=="" (
 :menu
 echo.
 echo ============================================
-echo   Saber v2 Build Tool
+echo   Tbox v2 Build Tool
 echo ============================================
 echo   [1] build  - Build native binary to %OUT_DIR%\
 echo   [2] all    - Cross-build all 6 platforms to %OUT_DIR%\
@@ -46,14 +46,14 @@ if /i "%CMD%"=="test"  goto :do_test
 if /i "%CMD%"=="fmt"   goto :do_fmt
 if /i "%CMD%"=="clean" goto :do_clean
 echo Unknown command: %CMD%
-echo Usage: build.bat [build^|all^|test^|fmt^|clean]
+echo Usage: scripts/build.bat [build^|all^|test^|fmt^|clean]
 exit /b 2
 
 :do_build
 if not exist "%OUT_DIR%" mkdir "%OUT_DIR%"
 echo [BUILD] Building %OUT_DIR%\%APP_NAME%.exe (CGO_ENABLED=0)...
 set "CGO_ENABLED=0"
-go build -trimpath -ldflags "%LDFLAGS%" -o "%OUT_DIR%\%APP_NAME%.exe" ./cmd/saber
+go build -trimpath -ldflags "%LDFLAGS%" -o "%OUT_DIR%\%APP_NAME%.exe" ./cmd/tbox
 if errorlevel 1 (
     echo [FAIL] Build failed.
     exit /b 1
@@ -81,7 +81,7 @@ set "GOARCH=%~2"
 set "EXT=%~3"
 set "TARGET_BIN=%OUT_DIR%\%APP_NAME%-%~1-%~2%EXT%"
 echo [BUILD] %~1/%~2 -^> %TARGET_BIN%
-go build -trimpath -ldflags "%LDFLAGS%" -o "%TARGET_BIN%" ./cmd/saber
+go build -trimpath -ldflags "%LDFLAGS%" -o "%TARGET_BIN%" ./cmd/tbox
 if errorlevel 1 (
     set "GOOS="
     set "GOARCH="

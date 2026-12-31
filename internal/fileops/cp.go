@@ -14,7 +14,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/bailicode/saber/internal/cli"
+	"github.com/bailicode/tbox/internal/cli"
 	"github.com/spf13/cobra"
 )
 
@@ -51,7 +51,7 @@ type CpItemResult struct {
 	Conflict bool   `json:"conflict,omitempty"`
 }
 
-// CpSummary represents the structured JSON and summary report of a saber cp invocation.
+// CpSummary represents the structured JSON and summary report of a tbox cp invocation.
 type CpSummary struct {
 	Source         string         `json:"source"`
 	Destination    string         `json:"destination"`
@@ -93,7 +93,7 @@ type cpCandidate struct {
 	modTime time.Time
 }
 
-// NewCpCmd builds the `saber cp` command bound to the provided GlobalOptions.
+// NewCpCmd builds the `tbox cp` command bound to the provided GlobalOptions.
 func NewCpCmd(opts *cli.GlobalOptions) *cobra.Command {
 	if opts == nil {
 		opts = &cli.GlobalOptions{}
@@ -161,13 +161,13 @@ func resolveCpPaths(cfg *cpOptions, args []string) (string, string, error) {
 		case src != "" && dst == "":
 			dst = arg
 		case src == "" && dst == "":
-			return "", "", cli.NewExitErrorf(cli.ExitUsage, "missing destination path (usage: saber cp <src> <dst>)")
+			return "", "", cli.NewExitErrorf(cli.ExitUsage, "missing destination path (usage: tbox cp <src> <dst>)")
 		default:
 			return "", "", cli.NewExitErrorf(cli.ExitUsage, "unexpected positional argument %q when --src and --dst are already set", arg)
 		}
 	case 0:
 		if src == "" || dst == "" {
-			return "", "", cli.NewExitErrorf(cli.ExitUsage, "source and destination paths are required (usage: saber cp <src> <dst>)")
+			return "", "", cli.NewExitErrorf(cli.ExitUsage, "source and destination paths are required (usage: tbox cp <src> <dst>)")
 		}
 	}
 
@@ -788,7 +788,7 @@ func copyFileAtomic(srcPath, dstPath string, mode fs.FileMode, modTime time.Time
 	}
 	defer func() { _ = sf.Close() }()
 
-	tf, err := os.CreateTemp(parentDir, ".saber-cp-*.tmp")
+	tf, err := os.CreateTemp(parentDir, ".tbox-cp-*.tmp")
 	if err != nil {
 		return cli.NewExitErrorf(cli.ExitError, "create temp file in %q: %v", parentDir, err)
 	}

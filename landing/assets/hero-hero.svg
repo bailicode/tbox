@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="340" viewBox="0 0 1200 340" role="img" aria-labelledby="title desc">
+  <title id="title">Tbox — 单二进制研发与运维命令行工具箱</title>
+  <desc id="desc">Tbox 仓库主页概览：命令行程序 tbox，集成网络、系统、文件、研发四类共 16 个命令，零 CGO 支持六个平台；右侧展示真实命令输出示例。</desc>
+
+  <defs>
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei UI', sans-serif; }
+      .mono { font-family: ui-monospace, 'SFMono-Regular', 'Cascadia Mono', Menlo, Consolas, monospace; }
+    </style>
+  </defs>
+
+  <rect width="1200" height="340" rx="20" fill="#0c0e12"/>
+
+  <!-- Blade motif beside the title -->
+  <path d="M 56 170 L 74 74" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/>
+
+  <g id="title-block">
+    <text x="96" y="74" class="mono" font-size="18" fill="#8a94a6" letter-spacing="1.5">PURE-CLI · ZERO CGO · 6 PLATFORMS</text>
+    <text x="94" y="162" class="sans" font-size="78" font-weight="700" fill="#e2e8f0">Tbox</text>
+    <rect x="304" y="112" width="124" height="46" rx="9" fill="#14171d" stroke="#f59e0b" stroke-opacity="0.65" stroke-width="1.5"/>
+    <text x="326" y="143" class="mono" font-size="24" fill="#f59e0b">tbox</text>
+    <text x="96" y="210" class="sans" font-size="27" fill="#c5cdd8">16 个高频研发与运维命令，一个二进制搞定</text>
+
+    <g id="command-groups">
+      <rect x="96" y="238" width="112" height="40" rx="8" fill="#14171d" stroke="#e2e8f0" stroke-opacity="0.14"/>
+      <text x="116" y="264" class="sans" font-size="19" fill="#c5cdd8">网络 · 5</text>
+      <rect x="220" y="238" width="112" height="40" rx="8" fill="#14171d" stroke="#e2e8f0" stroke-opacity="0.14"/>
+      <text x="240" y="264" class="sans" font-size="19" fill="#c5cdd8">系统 · 5</text>
+      <rect x="344" y="238" width="112" height="40" rx="8" fill="#14171d" stroke="#e2e8f0" stroke-opacity="0.14"/>
+      <text x="364" y="264" class="sans" font-size="19" fill="#c5cdd8">文件 · 3</text>
+      <rect x="468" y="238" width="112" height="40" rx="8" fill="#14171d" stroke="#e2e8f0" stroke-opacity="0.14"/>
+      <text x="488" y="264" class="sans" font-size="19" fill="#c5cdd8">研发 · 3</text>
+    </g>
+
+    <text x="96" y="313" class="mono" font-size="18" fill="#8a94a6">github.com/bailicode/tbox</text>
+  </g>
+
+  <g id="terminal-proof">
+    <rect x="700" y="40" width="460" height="260" rx="12" fill="#14171d" stroke="#e2e8f0" stroke-opacity="0.14"/>
+    <text x="724" y="86" class="mono" font-size="20" fill="#f59e0b">$</text>
+    <text x="746" y="86" class="mono" font-size="20" fill="#e2e8f0">tbox codec b64 "hello world"</text>
+    <text x="746" y="116" class="mono" font-size="19" fill="#8a94a6">aGVsbG8gd29ybGQ=</text>
+
+    <text x="724" y="166" class="mono" font-size="20" fill="#f59e0b">$</text>
+    <text x="746" y="166" class="mono" font-size="20" fill="#e2e8f0">tbox pass uuid --v7 -n 1</text>
+    <text x="746" y="196" class="mono" font-size="18" fill="#8a94a6">01a2bfe9-ac5d-77d6-a6e1-3d0a5df0a8c3</text>
+
+    <text x="724" y="246" class="mono" font-size="20" fill="#f59e0b">$</text>
+    <text x="746" y="246" class="mono" font-size="20" fill="#e2e8f0">tbox port 8080</text>
+    <text x="746" y="276" class="sans" font-size="18" fill="#8a94a6">查看端口占用，支持安全终止</text>
+  </g>
+</svg>

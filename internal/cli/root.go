@@ -15,15 +15,15 @@ var (
 	BuildDate = "unknown"
 )
 
-// NewRootCmd creates a fresh Saber root command with all registered subcommands attached.
+// NewRootCmd creates a fresh Tbox root command with all registered subcommands attached.
 func NewRootCmd() *cobra.Command {
 	opts := &GlobalOptions{
 		Version: Version,
 	}
 
 	root := &cobra.Command{
-		Use:           "saber",
-		Short:         "Saber — Cross-platform daily & ops CLI toolkit",
+		Use:           "tbox",
+		Short:         "Tbox — Cross-platform daily & ops CLI toolkit",
 		SilenceUsage:  true,
 		SilenceErrors: true,
 	}
@@ -62,7 +62,7 @@ func newVersionCmd(opts *GlobalOptions) *cobra.Command {
 	return &cobra.Command{
 		Use:     "version",
 		Aliases: []string{"v"},
-		Short:   "Print Saber version and build metadata",
+		Short:   "Print Tbox version and build metadata",
 		Args:    cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			out := cmd.OutOrStdout()
@@ -84,7 +84,7 @@ func newVersionCmd(opts *GlobalOptions) *cobra.Command {
 				}
 				return WriteJSON(out, payload)
 			}
-			_, err := fmt.Fprintf(out, "saber %s (commit: %s, built: %s, %s/%s)\n",
+			_, err := fmt.Fprintf(out, "tbox %s (commit: %s, built: %s, %s/%s)\n",
 				Version, Commit, BuildDate, runtime.GOOS, runtime.GOARCH)
 			return err
 		},

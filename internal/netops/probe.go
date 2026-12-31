@@ -24,11 +24,11 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/bailicode/saber/internal/cli"
+	"github.com/bailicode/tbox/internal/cli"
 	"github.com/spf13/cobra"
 )
 
-// NewProbeCmd constructs the `saber probe` parent command with `tcp`, `http`, `tls`, and `dns` subcommands.
+// NewProbeCmd constructs the `tbox probe` parent command with `tcp`, `http`, `tls`, and `dns` subcommands.
 func NewProbeCmd(opts *cli.GlobalOptions) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "probe",
@@ -51,7 +51,7 @@ type TCPAttemptResult struct {
 	Error     string  `json:"error,omitempty"`
 }
 
-// TCPProbeReport summarizes a `saber probe tcp` run.
+// TCPProbeReport summarizes a `tbox probe tcp` run.
 type TCPProbeReport struct {
 	Target      string             `json:"target"`
 	Sent        int                `json:"sent"`
@@ -440,7 +440,7 @@ func runHTTPProbe(parentCtx context.Context, rawURL, method string, headers http
 	if err != nil {
 		return nil, err
 	}
-	req.Header.Set("User-Agent", "saber-cli/2.0")
+	req.Header.Set("User-Agent", "tbox-cli/2.0")
 	for k, vals := range headers {
 		req.Header.Del(k)
 		for _, v := range vals {
@@ -751,7 +751,7 @@ type DNSRecordEntry struct {
 	DurationMs float64 `json:"duration_ms"`
 }
 
-// DNSProbeReport summarizes a `saber probe dns` lookup.
+// DNSProbeReport summarizes a `tbox probe dns` lookup.
 type DNSProbeReport struct {
 	Domain  string           `json:"domain"`
 	Server  string           `json:"server"`

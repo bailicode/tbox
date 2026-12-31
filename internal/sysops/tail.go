@@ -14,19 +14,19 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/bailicode/saber/internal/cli"
+	"github.com/bailicode/tbox/internal/cli"
 )
 
 const defaultTailChunkSize int64 = 32 * 1024
 
-// TailReport represents structured output for `saber tail --json`.
+// TailReport represents structured output for `tbox tail --json`.
 type TailReport struct {
 	File  string   `json:"file"`
 	Count int      `json:"count"`
 	Lines []string `json:"lines"`
 }
 
-// NewTailCmd constructs the `saber tail` command.
+// NewTailCmd constructs the `tbox tail` command.
 func NewTailCmd(opts *cli.GlobalOptions) *cobra.Command {
 	var (
 		numLines   int
@@ -43,9 +43,9 @@ func NewTailCmd(opts *cli.GlobalOptions) *cobra.Command {
 		Short: "Read last N lines and optionally follow log growth, truncation, and rotation",
 		Long:  "Seek backwards from EOF in O(chunk) time to print the last N lines of a file, with optional live following and regex inclusion/exclusion filters.",
 		Example: strings.Join([]string{
-			"  saber tail app.log -n 50",
-			"  saber tail app.log -f --grep \"ERROR|WARN\" -i",
-			"  saber tail access.log -f -v \"healthcheck\" --max-time 30s",
+			"  tbox tail app.log -n 50",
+			"  tbox tail app.log -f --grep \"ERROR|WARN\" -i",
+			"  tbox tail access.log -f -v \"healthcheck\" --max-time 30s",
 		}, "\n"),
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {

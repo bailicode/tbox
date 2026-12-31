@@ -1,6 +1,6 @@
-# Saber Agent Guide
+# Tbox Agent Guide
 
-Pure-Go (`CGO_ENABLED=0`) cross-platform daily & ops CLI toolkit (`github.com/bailicode/saber`).
+Pure-Go (`CGO_ENABLED=0`) cross-platform daily & ops CLI toolkit (`github.com/bailicode/tbox`).
 Guardrail (`strict`): never call `os.Exit` or `log.Fatal` inside `internal/`; run `pwsh -NoProfile -File scripts/check.ps1` before finishing any task.
 
 ## Baili Workflow

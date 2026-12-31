@@ -17,12 +17,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/bailicode/saber/internal/cli"
+	"github.com/bailicode/tbox/internal/cli"
 )
 
 func TestFSStaticPortFallbackAndStrictPort(t *testing.T) {
 	rootDir := t.TempDir()
-	if err := os.WriteFile(filepath.Join(rootDir, "hello.txt"), []byte("saber-fs-ok"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(rootDir, "hello.txt"), []byte("tbox-fs-ok"), 0o644); err != nil {
 		t.Fatalf("WriteFile: %v", err)
 	}
 
@@ -74,8 +74,8 @@ func TestFSStaticPortFallbackAndStrictPort(t *testing.T) {
 	}
 	body, _ := io.ReadAll(resp.Body)
 	_ = resp.Body.Close()
-	if resp.StatusCode != http.StatusOK || string(body) != "saber-fs-ok" {
-		t.Fatalf("GET hello.txt = (%d, %q), want (200, saber-fs-ok)", resp.StatusCode, string(body))
+	if resp.StatusCode != http.StatusOK || string(body) != "tbox-fs-ok" {
+		t.Fatalf("GET hello.txt = (%d, %q), want (200, tbox-fs-ok)", resp.StatusCode, string(body))
 	}
 }
 
@@ -346,14 +346,14 @@ func TestFSUploadCollisionAndRootJailSafety(t *testing.T) {
 		}
 	}
 
-	// 6. Test CLI command `saber fs --json` binds and emits metadata cleanly
+	// 6. Test CLI command `tbox fs --json` binds and emits metadata cleanly
 	ctx, cancel := context.WithCancel(context.Background())
 	root := cli.NewRootCmd()
 	var outBuf, errBuf bytes.Buffer
 	root.SetOut(&outBuf)
 	root.SetErr(&errBuf)
 	freePort := strconv.Itoa(ln.Addr().(*net.TCPAddr).Port)
-	// Because `ln` is currently occupying `freePort`, `saber fs -p <freePort>` will auto-increment!
+	// Because `ln` is currently occupying `freePort`, `tbox fs -p <freePort>` will auto-increment!
 	root.SetArgs([]string{"fs", rootDir, "-p", freePort, "--lan", "--json"})
 
 	done := make(chan error, 1)
@@ -363,9 +363,9 @@ func TestFSUploadCollisionAndRootJailSafety(t *testing.T) {
 	time.Sleep(100 * time.Millisecond)
 	cancel()
 	if cErr := <-done; cErr != nil {
-		t.Fatalf("saber fs --json failed: %v", cErr)
+		t.Fatalf("tbox fs --json failed: %v", cErr)
 	}
 	if !strings.Contains(outBuf.String(), `"url":`) || !strings.Contains(errBuf.String(), "Serving ") {
-		t.Fatalf("unexpected saber fs outputs:\nstdout=%s\nstderr=%s", outBuf.String(), errBuf.String())
+		t.Fatalf("unexpected tbox fs outputs:\nstdout=%s\nstderr=%s", outBuf.String(), errBuf.String())
 	}
 }

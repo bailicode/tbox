@@ -15,7 +15,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/bailicode/saber/internal/cli"
+	"github.com/bailicode/tbox/internal/cli"
 	"github.com/spf13/cobra"
 )
 
@@ -81,7 +81,7 @@ type TCPProxy struct {
 	dialErrors  atomic.Int64
 }
 
-// NewProxyCmd constructs the `saber proxy` command.
+// NewProxyCmd constructs the `tbox proxy` command.
 func NewProxyCmd(opts *cli.GlobalOptions) *cobra.Command {
 	var (
 		listenAddr  string

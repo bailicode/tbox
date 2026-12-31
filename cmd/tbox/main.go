@@ -3,7 +3,7 @@ package main
 import (
 	"os"
 
-	"github.com/bailicode/saber/internal/cli"
+	"github.com/bailicode/tbox/internal/cli"
 )
 
 func main() {

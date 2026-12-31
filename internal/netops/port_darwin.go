@@ -8,7 +8,7 @@ import (
 	"io"
 	"os/exec"
 
-	"github.com/bailicode/saber/internal/cli"
+	"github.com/bailicode/tbox/internal/cli"
 )
 
 func collectSockets(_ *cli.GlobalOptions, _ io.Writer) ([]PortEntry, error) {

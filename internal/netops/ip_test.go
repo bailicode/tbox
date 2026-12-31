@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/bailicode/saber/internal/cli"
+	"github.com/bailicode/tbox/internal/cli"
 )
 
 func TestInterfaceClassifierAndSorting(t *testing.T) {
@@ -73,7 +73,7 @@ func TestInterfaceClassifierAndSorting(t *testing.T) {
 func TestIPCommandsLive(t *testing.T) {
 	stdout, _, code, err := execRootArgs(t, nil, "ip", "--all", "--json")
 	if err != nil || code != cli.ExitOK {
-		t.Fatalf("saber ip --all --json failed (code=%d): %v", code, err)
+		t.Fatalf("tbox ip --all --json failed (code=%d): %v", code, err)
 	}
 	var payload struct {
 		PrimaryIP  string           `json:"primary_ip"`
@@ -83,15 +83,15 @@ func TestIPCommandsLive(t *testing.T) {
 		t.Fatalf("invalid ip JSON %q: %v", stdout, uErr)
 	}
 	if len(payload.Interfaces) == 0 {
-		t.Fatal("expected at least loopback interface from saber ip --all")
+		t.Fatal("expected at least loopback interface from tbox ip --all")
 	}
 
 	shortOut, _, code, err := execRootArgs(t, nil, "ip", "--short")
 	if err != nil || code != cli.ExitOK {
-		t.Fatalf("saber ip --short failed (code=%d): %v", code, err)
+		t.Fatalf("tbox ip --short failed (code=%d): %v", code, err)
 	}
 	if _, pErr := netip.ParseAddr(strings.TrimSpace(shortOut)); pErr != nil {
-		t.Fatalf("saber ip --short produced non-IP %q: %v", shortOut, pErr)
+		t.Fatalf("tbox ip --short produced non-IP %q: %v", shortOut, pErr)
 	}
 }
 
@@ -114,15 +114,15 @@ func TestIPPubMultiEndpointFallback(t *testing.T) {
 	endpoints := strings.Join([]string{srvFail.URL, srvGarbage.URL, srvOK.URL}, ",")
 	stdout, _, code, err := execRootArgs(t, nil, "ip", "pub", "--endpoint", endpoints, "-t", "2s")
 	if err != nil || code != cli.ExitOK {
-		t.Fatalf("saber ip pub fallback failed (code=%d): %v", code, err)
+		t.Fatalf("tbox ip pub fallback failed (code=%d): %v", code, err)
 	}
 	if strings.TrimSpace(stdout) != "203.0.113.42" {
-		t.Fatalf("saber ip pub = %q, want 203.0.113.42", stdout)
+		t.Fatalf("tbox ip pub = %q, want 203.0.113.42", stdout)
 	}
 
 	jsonOut, _, code, err := execRootArgs(t, nil, "ip", "pub", "--endpoint", endpoints, "--json")
 	if err != nil || code != cli.ExitOK {
-		t.Fatalf("saber ip pub --json failed: %v", err)
+		t.Fatalf("tbox ip pub --json failed: %v", err)
 	}
 	var pubRes PublicIPResult
 	if uErr := json.Unmarshal([]byte(jsonOut), &pubRes); uErr != nil || pubRes.IP != "203.0.113.42" || pubRes.Endpoint != srvOK.URL {
@@ -133,7 +133,7 @@ func TestIPPubMultiEndpointFallback(t *testing.T) {
 	badEndpoints := strings.Join([]string{srvFail.URL, srvGarbage.URL}, ",")
 	_, _, code, _ = execRootArgs(t, nil, "ip", "pub", "--endpoint", badEndpoints, "-t", "1s")
 	if code != cli.ExitError {
-		t.Fatalf("saber ip pub all-fail code = %d, want %d", code, cli.ExitError)
+		t.Fatalf("tbox ip pub all-fail code = %d, want %d", code, cli.ExitError)
 	}
 }
 
@@ -141,7 +141,7 @@ func TestIPCIDRCalculator(t *testing.T) {
 	// /22 IPv4 subnet
 	jsonOut, _, code, err := execRootArgs(t, nil, "ip", "cidr", "10.0.2.15/22", "--json")
 	if err != nil || code != cli.ExitOK {
-		t.Fatalf("saber ip cidr 10.0.2.15/22 failed (code=%d): %v", code, err)
+		t.Fatalf("tbox ip cidr 10.0.2.15/22 failed (code=%d): %v", code, err)
 	}
 	var v4 CIDRInfo
 	if uErr := json.Unmarshal([]byte(jsonOut), &v4); uErr != nil {
@@ -167,7 +167,7 @@ func TestIPCIDRCalculator(t *testing.T) {
 	// IPv6 /64 (2^64 = 18446744073709551616, exceeds uint64 max!)
 	v6Out, _, code, err := execRootArgs(t, nil, "ip", "cidr", "2001:db8::abcd/64", "--json")
 	if err != nil || code != cli.ExitOK {
-		t.Fatalf("saber ip cidr v6 failed: %v", err)
+		t.Fatalf("tbox ip cidr v6 failed: %v", err)
 	}
 	var v6 CIDRInfo
 	dec := json.NewDecoder(strings.NewReader(v6Out))

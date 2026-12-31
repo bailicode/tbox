@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/bailicode/saber/internal/cli"
+	"github.com/bailicode/tbox/internal/cli"
 )
 
 func writeSizedFile(t *testing.T, path string, size int) {
@@ -46,7 +46,7 @@ func TestDuDepthTopNFiltersAndJSON(t *testing.T) {
 	root.SetErr(&errBuf)
 	root.SetArgs([]string{"du", rootDir, "--depth", "1", "--top", "2", "--exclude", "node_modules", "--json"})
 	if err := root.Execute(); err != nil {
-		t.Fatalf("saber du --json failed: %v", err)
+		t.Fatalf("tbox du --json failed: %v", err)
 	}
 
 	var rep DuReport
@@ -74,7 +74,7 @@ func TestDuDepthTopNFiltersAndJSON(t *testing.T) {
 	rootExt.SetErr(&errBuf)
 	rootExt.SetArgs([]string{"du", rootDir, "--ext", "log", "--min-size", "3KB", "--exclude", "node_modules", "--json"})
 	if err := rootExt.Execute(); err != nil {
-		t.Fatalf("saber du --ext --min-size failed: %v", err)
+		t.Fatalf("tbox du --ext --min-size failed: %v", err)
 	}
 	var repExt DuReport
 	if err := json.Unmarshal(outBuf.Bytes(), &repExt); err != nil {
@@ -100,7 +100,7 @@ func TestDuDepthTopNFiltersAndJSON(t *testing.T) {
 	rootTxt.SetErr(&errBuf)
 	rootTxt.SetArgs([]string{"du", rootDir, "-L", "2", "--top", "3", "--exclude", "node_modules"})
 	if err := rootTxt.Execute(); err != nil {
-		t.Fatalf("saber du text failed: %v", err)
+		t.Fatalf("tbox du text failed: %v", err)
 	}
 	txt := outBuf.String()
 	for _, want := range []string{"SIZE", "USE%", "FILES", "PATH", "a/deep", "RANK", "a/deep/two.zip"} {
@@ -163,7 +163,7 @@ func TestDuSkipsSymlinksAndWindowsJunctionLoops(t *testing.T) {
 	root.SetErr(&bytes.Buffer{})
 	root.SetArgs([]string{"du", rootDir, "--depth", "3", "--json"})
 	if err := root.Execute(); err != nil {
-		t.Fatalf("saber du on cyclic link tree failed: %v", err)
+		t.Fatalf("tbox du on cyclic link tree failed: %v", err)
 	}
 
 	var rep DuReport

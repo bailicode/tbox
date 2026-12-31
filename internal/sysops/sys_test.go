@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/bailicode/saber/internal/cli"
+	"github.com/bailicode/tbox/internal/cli"
 )
 
 func TestParseProcMeminfo(t *testing.T) {
@@ -236,12 +236,12 @@ func TestSysCommandLiveTextJSONAndValidation(t *testing.T) {
 	root.SetErr(&errBuf)
 	root.SetArgs([]string{"sys"})
 	if err := root.Execute(); err != nil {
-		t.Fatalf("saber sys failed: %v", err)
+		t.Fatalf("tbox sys failed: %v", err)
 	}
 	text := outBuf.String()
 	for _, want := range []string{"Hostname", "OS / Arch", "CPU Usage", "Memory"} {
 		if !strings.Contains(text, want) {
-			t.Fatalf("saber sys output missing %q:\n%s", want, text)
+			t.Fatalf("tbox sys output missing %q:\n%s", want, text)
 		}
 	}
 
@@ -253,7 +253,7 @@ func TestSysCommandLiveTextJSONAndValidation(t *testing.T) {
 	rootJSON.SetErr(&errBuf)
 	rootJSON.SetArgs([]string{"sys", "--disk-warn", "50", "--json"})
 	if err := rootJSON.Execute(); err != nil {
-		t.Fatalf("saber sys --json failed: %v", err)
+		t.Fatalf("tbox sys --json failed: %v", err)
 	}
 	var snap HostSnapshot
 	if err := json.Unmarshal(outBuf.Bytes(), &snap); err != nil {

@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/bailicode/saber/internal/cli"
+	"github.com/bailicode/tbox/internal/cli"
 )
 
 type countingReaderAt struct {
@@ -97,7 +97,7 @@ func TestTailGrepExcludeIgnoreCaseAndJSON(t *testing.T) {
 	root.SetErr(&bytes.Buffer{})
 	root.SetArgs([]string{"tail", logFile, "-n", "10", "--grep", "error|warn", "-i", "-v", "healthcheck", "--json"})
 	if err := root.Execute(); err != nil {
-		t.Fatalf("saber tail --grep -v -i --json failed: %v", err)
+		t.Fatalf("tbox tail --grep -v -i --json failed: %v", err)
 	}
 
 	var rep TailReport

@@ -1,6 +1,6 @@
 package sysops
 
-import "github.com/bailicode/saber/internal/cli"
+import "github.com/bailicode/tbox/internal/cli"
 
 func init() {
 	cli.Register(cli.GroupSys, NewSysCmd)

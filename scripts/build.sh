@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-cd "$(dirname "${BASH_SOURCE[0]}")"
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
-APP_NAME="saber"
+APP_NAME="tbox"
 OUT_DIR="output"
-PKG="github.com/bailicode/saber/internal/cli"
+PKG="github.com/bailicode/tbox/internal/cli"
 GIT_COMMIT="$(git rev-parse --short HEAD 2>/dev/null || echo "dev")"
 BUILD_DATE="$(date -u +"%Y-%m-%dT%H:%M:%SZ" 2>/dev/null || echo "unknown")"
 LDFLAGS="-s -w -X ${PKG}.Commit=${GIT_COMMIT} -X ${PKG}.BuildDate=${BUILD_DATE}"
@@ -17,7 +17,7 @@ do_build() {
     ext=".exe"
   fi
   echo "[BUILD] Building ${OUT_DIR}/${APP_NAME}${ext} (CGO_ENABLED=0)..."
-  CGO_ENABLED=0 go build -trimpath -ldflags "$LDFLAGS" -o "${OUT_DIR}/${APP_NAME}${ext}" ./cmd/saber
+  CGO_ENABLED=0 go build -trimpath -ldflags "$LDFLAGS" -o "${OUT_DIR}/${APP_NAME}${ext}" ./cmd/tbox
   echo "[OK] Built ${OUT_DIR}/${APP_NAME}${ext}"
 }
 
@@ -36,7 +36,7 @@ do_all() {
     local target_bin="${OUT_DIR}/${APP_NAME}-${goos}-${goarch}${ext}"
     echo "[BUILD] ${goos}/${goarch} -> ${target_bin}"
     CGO_ENABLED=0 GOOS="$goos" GOARCH="$goarch" \
-      go build -trimpath -ldflags "$LDFLAGS" -o "$target_bin" ./cmd/saber
+      go build -trimpath -ldflags "$LDFLAGS" -o "$target_bin" ./cmd/tbox
   done
   echo "[OK] All 6 platform binaries written to ${OUT_DIR}/"
 }
@@ -72,7 +72,7 @@ dispatch() {
     clean) do_clean ;;
     *)
       echo "Unknown command: $1" >&2
-      echo "Usage: ./build.sh [build|all|test|fmt|clean]" >&2
+      echo "Usage: ./scripts/build.sh [build|all|test|fmt|clean]" >&2
       exit 2
       ;;
   esac
@@ -86,7 +86,7 @@ fi
 while true; do
   echo ""
   echo "============================================"
-  echo "  Saber v2 Build Tool"
+  echo "  Tbox v2 Build Tool"
   echo "============================================"
   echo "  [1] build  - Build native binary to ${OUT_DIR}/"
   echo "  [2] all    - Cross-build all 6 platforms to ${OUT_DIR}/"

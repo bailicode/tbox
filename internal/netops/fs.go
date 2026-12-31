@@ -20,7 +20,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/bailicode/saber/internal/cli"
+	"github.com/bailicode/tbox/internal/cli"
 	"github.com/spf13/cobra"
 )
 
@@ -55,7 +55,7 @@ type FSUploadItem struct {
 	Bytes   int64  `json:"bytes"`
 }
 
-// NewFSCmd constructs the `saber fs` command.
+// NewFSCmd constructs the `tbox fs` command.
 func NewFSCmd(opts *cli.GlobalOptions) *cobra.Command {
 	var (
 		port       int
@@ -329,7 +329,7 @@ func (h *fsHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}()
 
 	if h.hasAuth && !h.verifyBasicAuth(r) {
-		rec.Header().Set("WWW-Authenticate", `Basic realm="saber"`)
+		rec.Header().Set("WWW-Authenticate", `Basic realm="tbox"`)
 		http.Error(rec, "Unauthorized", http.StatusUnauthorized)
 		return
 	}

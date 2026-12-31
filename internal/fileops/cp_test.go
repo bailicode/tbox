@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/bailicode/saber/internal/cli"
+	"github.com/bailicode/tbox/internal/cli"
 )
 
 func execRoot(t *testing.T, stdin string, args ...string) (string, string, int, error) {

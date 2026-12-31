@@ -13,7 +13,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/bailicode/saber/internal/cli"
+	"github.com/bailicode/tbox/internal/cli"
 )
 
 func TestParseDarwinPS(t *testing.T) {
@@ -75,7 +75,7 @@ func TestParseLinuxProcFiles(t *testing.T) {
 
 func newMockPsRoot(opts *cli.GlobalOptions, deps psDeps, in string) (*cobra.Command, *bytes.Buffer, *bytes.Buffer) {
 	root := &cobra.Command{
-		Use:           "saber",
+		Use:           "tbox",
 		SilenceUsage:  true,
 		SilenceErrors: true,
 	}
@@ -99,7 +99,7 @@ func newMockPsRoot(opts *cli.GlobalOptions, deps psDeps, in string) (*cobra.Comm
 func TestPsMockFilteringSortingAndKillGuards(t *testing.T) {
 	mockProcs := []ProcessInfo{
 		{PID: 4, PPID: 0, Name: "System", MemoryBytes: 256 * 1024, CPUPercent: 0.2, Command: "System"},
-		{PID: 555, PPID: 1, Name: "saber.exe", MemoryBytes: 12 << 20, CPUPercent: 1.0, Command: "saber ps"},
+		{PID: 555, PPID: 1, Name: "tbox.exe", MemoryBytes: 12 << 20, CPUPercent: 1.0, Command: "tbox ps"},
 		{PID: 1010, PPID: 1, Name: "node.exe", MemoryBytes: 200 << 20, CPUPercent: 5.5, Command: "node api.js"},
 		{PID: 1020, PPID: 1, Name: "node.exe", MemoryBytes: 400 << 20, CPUPercent: 2.0, Command: "node worker.js"},
 		{PID: 2050, PPID: 1, Name: "postgres", MemoryBytes: 150 << 20, CPUPercent: 18.4, Command: "postgres -D /data"},
@@ -159,7 +159,7 @@ func TestPsMockFilteringSortingAndKillGuards(t *testing.T) {
 	}
 
 	// 3. Refuses PID <= 4 and self PID (numeric and by name) with ExitConflict (3)
-	for _, protected := range []string{"0", "1", "4", "-2", "555", "saber", "System"} {
+	for _, protected := range []string{"0", "1", "4", "-2", "555", "tbox", "System"} {
 		o := &cli.GlobalOptions{}
 		r, _, _ := newMockPsRoot(o, deps, "")
 		r.SetArgs([]string{"ps", "kill", "-y", "--", protected})
@@ -231,7 +231,7 @@ func TestPsMockFilteringSortingAndKillGuards(t *testing.T) {
 }
 
 func TestPsSleepHelperProcess(_ *testing.T) {
-	if os.Getenv("SABER_TEST_PS_SLEEP") != "1" {
+	if os.Getenv("TBOX_TEST_PS_SLEEP") != "1" {
 		return
 	}
 	time.Sleep(30 * time.Second)
@@ -245,19 +245,19 @@ func TestPsLiveListAndKillRealSubprocess(t *testing.T) {
 	root.SetErr(&bytes.Buffer{})
 	root.SetArgs([]string{"ps", "-n", "5"})
 	if err := root.Execute(); err != nil {
-		t.Fatalf("live saber ps failed: %v", err)
+		t.Fatalf("live tbox ps failed: %v", err)
 	}
 	if !strings.Contains(outBuf.String(), "PID") || !strings.Contains(outBuf.String(), "MEM") {
 		t.Fatalf("unexpected live ps output:\n%s", outBuf.String())
 	}
 
-	// Spawn a real sleeping child process and terminate it via `saber ps kill <pid> -y`
+	// Spawn a real sleeping child process and terminate it via `tbox ps kill <pid> -y`
 	exe, err := os.Executable()
 	if err != nil {
 		t.Fatalf("os.Executable: %v", err)
 	}
 	child := exec.Command(exe, "-test.run=^TestPsSleepHelperProcess$")
-	child.Env = append(os.Environ(), "SABER_TEST_PS_SLEEP=1")
+	child.Env = append(os.Environ(), "TBOX_TEST_PS_SLEEP=1")
 	if err := child.Start(); err != nil {
 		t.Fatalf("start helper child: %v", err)
 	}
@@ -273,7 +273,7 @@ func TestPsLiveListAndKillRealSubprocess(t *testing.T) {
 	killRoot.SetErr(&bytes.Buffer{})
 	killRoot.SetArgs([]string{"ps", "kill", strconv.Itoa(childPID), "-y"})
 	if err := killRoot.Execute(); err != nil {
-		t.Fatalf("saber ps kill %d -y failed: %v", childPID, err)
+		t.Fatalf("tbox ps kill %d -y failed: %v", childPID, err)
 	}
 
 	waitDone := make(chan error, 1)
@@ -283,6 +283,6 @@ func TestPsLiveListAndKillRealSubprocess(t *testing.T) {
 	select {
 	case <-waitDone:
 	case <-time.After(5 * time.Second):
-		t.Fatalf("child process %d did not exit within 5s after saber ps kill", childPID)
+		t.Fatalf("child process %d did not exit within 5s after tbox ps kill", childPID)
 	}
 }

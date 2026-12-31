@@ -20,7 +20,7 @@ import (
 	"strings"
 	"unicode/utf16"
 
-	"github.com/bailicode/saber/internal/cli"
+	"github.com/bailicode/tbox/internal/cli"
 	"github.com/spf13/cobra"
 )
 
@@ -75,7 +75,7 @@ type hashInputTarget struct {
 	isStdin     bool
 }
 
-// NewHashCmd builds the `saber hash` command bound to the provided GlobalOptions.
+// NewHashCmd builds the `tbox hash` command bound to the provided GlobalOptions.
 func NewHashCmd(opts *cli.GlobalOptions) *cobra.Command {
 	if opts == nil {
 		opts = &cli.GlobalOptions{}

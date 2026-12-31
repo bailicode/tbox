@@ -11,7 +11,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/bailicode/saber/internal/cli"
+	"github.com/bailicode/tbox/internal/cli"
 )
 
 type tsJSONOutput struct {
@@ -29,7 +29,7 @@ type tsJSONOutput struct {
 	Relative   string `json:"relative"`
 }
 
-// NewTsCmd builds the `saber ts` timestamp and timezone conversion command.
+// NewTsCmd builds the `tbox ts` timestamp and timezone conversion command.
 func NewTsCmd(opts *cli.GlobalOptions) *cobra.Command {
 	return newTsCmdWithClock(opts, time.Now)
 }
@@ -50,12 +50,12 @@ func newTsCmdWithClock(opts *cli.GlobalOptions, nowFn func() time.Time) *cobra.C
 		Short: "Convert Unix timestamps, date strings, relative offsets, and timezones",
 		Long: "Convert between Unix epoch timestamps (s/ms/us/ns), RFC3339/date-time strings, " +
 			"and relative expressions (now, +2h30m, -7d, +1w) across embedded IANA timezones and UTC offsets.",
-		Example: "  saber ts\n" +
-			"  saber ts 1735264000 --tz Asia/Shanghai\n" +
-			"  echo 1735264000123 | saber ts --iso\n" +
-			"  saber ts \"2026-12-27 10:00:00\" --tz UTC+8 --sec\n" +
-			"  saber ts +2h30m --tz America/New_York\n" +
-			"  saber ts -7d",
+		Example: "  tbox ts\n" +
+			"  tbox ts 1735264000 --tz Asia/Shanghai\n" +
+			"  echo 1735264000123 | tbox ts --iso\n" +
+			"  tbox ts \"2026-12-27 10:00:00\" --tz UTC+8 --sec\n" +
+			"  tbox ts +2h30m --tz America/New_York\n" +
+			"  tbox ts -7d",
 		DisableFlagParsing: true,
 		RunE: func(cmd *cobra.Command, rawArgs []string) error {
 			args, helpRequested, err := parseTsFlagsAllowingNegativeInput(cmd, rawArgs)

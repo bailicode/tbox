@@ -13,7 +13,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/bailicode/saber/internal/cli"
+	"github.com/bailicode/tbox/internal/cli"
 	"github.com/spf13/cobra"
 )
 
@@ -45,7 +45,7 @@ type uuidOptions struct {
 	countFlag int
 }
 
-// PassResult is the structured JSON schema for `saber pass`.
+// PassResult is the structured JSON schema for `tbox pass`.
 type PassResult struct {
 	Type        string   `json:"type"`
 	Count       int      `json:"count"`
@@ -56,7 +56,7 @@ type PassResult struct {
 	Items       []string `json:"items"`
 }
 
-// UUIDResult is the structured JSON schema for `saber pass uuid`.
+// UUIDResult is the structured JSON schema for `tbox pass uuid`.
 type UUIDResult struct {
 	Version  int      `json:"version"`
 	Count    int      `json:"count"`
@@ -65,7 +65,7 @@ type UUIDResult struct {
 	Items    []string `json:"items"`
 }
 
-// NewPassCmd builds the `saber pass` command and its `uuid` subcommand bound to GlobalOptions.
+// NewPassCmd builds the `tbox pass` command and its `uuid` subcommand bound to GlobalOptions.
 func NewPassCmd(opts *cli.GlobalOptions) *cobra.Command {
 	if opts == nil {
 		opts = &cli.GlobalOptions{}

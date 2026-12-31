@@ -7,7 +7,7 @@ import (
 	"strings"
 )
 
-// GlobalOptions holds persistent CLI flags shared across all Saber commands.
+// GlobalOptions holds persistent CLI flags shared across all Tbox commands.
 type GlobalOptions struct {
 	JSON    bool
 	NoColor bool

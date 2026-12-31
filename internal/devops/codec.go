@@ -17,7 +17,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/bailicode/saber/internal/cli"
+	"github.com/bailicode/tbox/internal/cli"
 )
 
 type codecJSONOutput struct {
@@ -47,7 +47,7 @@ type jwtJSONOutput struct {
 	Warnings         []string       `json:"warnings,omitempty"`
 }
 
-// NewCodecCmd builds the `saber codec` encoding/decoding and offline JWT inspection suite.
+// NewCodecCmd builds the `tbox codec` encoding/decoding and offline JWT inspection suite.
 func NewCodecCmd(opts *cli.GlobalOptions) *cobra.Command {
 	return newCodecCmdWithClock(opts, time.Now)
 }
@@ -88,10 +88,10 @@ func newCodecB64Cmd(opts *cli.GlobalOptions) *cobra.Command {
 		Use:     "b64 [input|-]",
 		Aliases: []string{"base64"},
 		Short:   "Base64 encode or decode data (standard, URL-safe, padded or raw)",
-		Example: "  saber codec b64 \"hello world\"\n" +
-			"  echo aGVsbG8= | saber codec b64 -d\n" +
-			"  saber codec b64 --url --raw \"token-payload\"\n" +
-			"  saber codec b64 -d --url aGVsbG8",
+		Example: "  tbox codec b64 \"hello world\"\n" +
+			"  echo aGVsbG8= | tbox codec b64 -d\n" +
+			"  tbox codec b64 --url --raw \"token-payload\"\n" +
+			"  tbox codec b64 -d --url aGVsbG8",
 		Args: cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			inBytes, err := cli.ReadInputArgOrStdin(args, cmd.InOrStdin())
@@ -201,10 +201,10 @@ func newCodecURLCmd(opts *cli.GlobalOptions) *cobra.Command {
 		Long: "Encode or decode URL components. Defaults to RFC 3986 path/component escaping " +
 			"(spaces become %20 via url.PathEscape/PathUnescape). Pass --query (or --plus) " +
 			"for application/x-www-form-urlencoded query escaping (spaces <-> '+' via url.QueryEscape/QueryUnescape).",
-		Example: "  saber codec url \"hello world/a+b\"\n" +
-			"  saber codec url --query \"hello world&x=1\"\n" +
-			"  saber codec url -d \"hello%20world\"\n" +
-			"  saber codec url -d --query \"hello+world\"",
+		Example: "  tbox codec url \"hello world/a+b\"\n" +
+			"  tbox codec url --query \"hello world&x=1\"\n" +
+			"  tbox codec url -d \"hello%20world\"\n" +
+			"  tbox codec url -d --query \"hello+world\"",
 		Args: cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			fromStdin := len(args) == 0 || args[0] == "-"
@@ -279,10 +279,10 @@ func newCodecHexCmd(opts *cli.GlobalOptions) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "hex [input|-]",
 		Short: "Hexadecimal encode or decode data (tolerates 0x, spaces, and colons on decode)",
-		Example: "  saber codec hex \"hello\"\n" +
-			"  saber codec hex --upper \"hello\"\n" +
-			"  saber codec hex -d \"0x68656c6c6f\"\n" +
-			"  saber codec hex -d \"68:65:6c:6c:6f\"",
+		Example: "  tbox codec hex \"hello\"\n" +
+			"  tbox codec hex --upper \"hello\"\n" +
+			"  tbox codec hex -d \"0x68656c6c6f\"\n" +
+			"  tbox codec hex -d \"68:65:6c:6c:6f\"",
 		Args: cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			inBytes, err := cli.ReadInputArgOrStdin(args, cmd.InOrStdin())
@@ -400,9 +400,9 @@ func newCodecJWTCmd(opts *cli.GlobalOptions, nowFn func() time.Time) *cobra.Comm
 		Long: "Inspect a JWT token completely offline without sending secrets over the network. " +
 			"Strips optional 'Bearer ' prefixes, preserves 64-bit integer precision via json.Number, " +
 			"formats iat/nbf/exp timestamps, computes expiration status, and warns on alg=none.",
-		Example: "  saber codec jwt \"Bearer eyJhbGciOiJIUzI1NiIs...\"\n" +
-			"  echo $TOKEN | saber codec jwt --payload | saber json -g sub -r\n" +
-			"  saber codec jwt $TOKEN --json",
+		Example: "  tbox codec jwt \"Bearer eyJhbGciOiJIUzI1NiIs...\"\n" +
+			"  echo $TOKEN | tbox codec jwt --payload | tbox json -g sub -r\n" +
+			"  tbox codec jwt $TOKEN --json",
 		Args: cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if nowFn == nil {

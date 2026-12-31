@@ -1,6 +1,6 @@
 package fileops
 
-import "github.com/bailicode/saber/internal/cli"
+import "github.com/bailicode/tbox/internal/cli"
 
 func init() {
 	cli.Register(cli.GroupFile, NewCpCmd)

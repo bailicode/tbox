@@ -1,0 +1,120 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version number without v prefix (e.g. 2.0.1)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Package and publish GitHub Release
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Resolve release metadata
+        id: meta
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          if [ -n "$INPUT_VERSION" ]; then
+            VERSION="${INPUT_VERSION#v}"
+            TAG="v${VERSION}"
+          else
+            TAG="$REF_NAME"
+            VERSION="${TAG#v}"
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "Releasing $TAG ($VERSION)"
+
+      - name: Package 6 platform archives, checksums, Homebrew formula and winget manifests
+        run: bash scripts/package.sh "${{ steps.meta.outputs.version }}"
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          generate_release_notes: true
+          files: |
+            dist/release/tbox-*.tar.gz
+            dist/release/tbox-*.zip
+            dist/release/checksums.txt
+
+      - name: Publish Homebrew formula to bailicode/homebrew-tap
+        if: ${{ secrets.HOMEBREW_TAP_TOKEN != '' }}
+        env:
+          TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+        run: |
+          git clone --depth=1 "https://x-access-token:${TAP_TOKEN}@github.com/bailicode/homebrew-tap.git" "$RUNNER_TEMP/homebrew-tap"
+          mkdir -p "$RUNNER_TEMP/homebrew-tap/Formula"
+          cp dist/homebrew/Formula/tbox.rb "$RUNNER_TEMP/homebrew-tap/Formula/tbox.rb"
+          cd "$RUNNER_TEMP/homebrew-tap"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet -- Formula/tbox.rb; then
+            echo "Homebrew formula unchanged"
+          else
+            git add Formula/tbox.rb
+            git commit -m "tbox: bump formula to ${{ steps.meta.outputs.tag }}"
+            git push origin HEAD
+          fi
+
+      - name: Upload winget manifests
+        uses: actions/upload-artifact@v4
+        with:
+          name: winget-manifests
+          path: dist/winget/bailicode.tbox/
+          if-no-files-found: error
+
+  winget:
+    name: Submit winget-pkgs PR (optional)
+    needs: release
+    runs-on: windows-latest
+    env:
+      WINGET_TOKEN: ${{ secrets.WINGET_TOKEN }}
+    steps:
+      - name: Download generated manifests
+        if: ${{ env.WINGET_TOKEN != '' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: winget-manifests
+          path: winget-manifests
+
+      - name: Validate and submit to microsoft/winget-pkgs
+        if: ${{ env.WINGET_TOKEN != '' }}
+        shell: pwsh
+        env:
+          VERSION: ${{ needs.release.outputs.version }}
+          WINGET_CREATE_GITHUB_TOKEN: ${{ secrets.WINGET_TOKEN }}
+        run: |
+          $cli = Join-Path $env:RUNNER_TEMP 'WingetCreateCLI.exe'
+          Invoke-WebRequest -Uri 'https://github.com/microsoft/winget-create/releases/latest/download/WingetCreateCLI.exe' -OutFile $cli
+          winget validate --manifest winget-manifests
+          if ($LASTEXITCODE -ne 0) { throw 'winget validate failed' }
+          & $cli submit --prtitle "New version: bailicode.tbox $env:VERSION" winget-manifests
+          if ($LASTEXITCODE -ne 0) { throw 'wingetcreate submit failed' }
+
+      - name: Notice when token is absent
+        if: ${{ env.WINGET_TOKEN == '' }}
+        run: echo "::notice::WINGET_TOKEN not configured; skipping winget-pkgs submission"

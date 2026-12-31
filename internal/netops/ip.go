@@ -13,7 +13,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/bailicode/saber/internal/cli"
+	"github.com/bailicode/tbox/internal/cli"
 	"github.com/spf13/cobra"
 )
 
@@ -78,7 +78,7 @@ type PublicIPResult struct {
 	LatencyMs float64 `json:"latency_ms"`
 }
 
-// NewIPCmd constructs the `saber ip` command with `pub` and `cidr` subcommands.
+// NewIPCmd constructs the `tbox ip` command with `pub` and `cidr` subcommands.
 func NewIPCmd(opts *cli.GlobalOptions) *cobra.Command {
 	var (
 		allFlag   bool
@@ -673,7 +673,7 @@ func queryPublicIP(ctx context.Context, endpoints []string, timeout time.Duratio
 			errs = append(errs, fmt.Sprintf("%s: %v", ep, err))
 			continue
 		}
-		req.Header.Set("User-Agent", "saber-cli/2.0")
+		req.Header.Set("User-Agent", "tbox-cli/2.0")
 		req.Header.Set("Accept", "text/plain")
 
 		resp, err := client.Do(req)

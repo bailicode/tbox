@@ -9,7 +9,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/bailicode/saber/internal/cli"
+	"github.com/bailicode/tbox/internal/cli"
 )
 
 // LoadAvg holds 1-, 5-, and 15-minute Unix system load averages.
@@ -73,7 +73,7 @@ type HostSnapshot struct {
 	Disks           []DiskStats `json:"disks"`
 }
 
-// NewSysCmd constructs the `saber sys` command.
+// NewSysCmd constructs the `tbox sys` command.
 func NewSysCmd(opts *cli.GlobalOptions) *cobra.Command {
 	var diskWarn float64
 
@@ -82,9 +82,9 @@ func NewSysCmd(opts *cli.GlobalOptions) *cobra.Command {
 		Short: "Display cross-platform host health snapshot",
 		Long:  "Collect a pure-Go snapshot of host identity, OS/kernel version, CPU usage, uptime, memory, swap, and disk partitions.",
 		Example: strings.Join([]string{
-			"  saber sys",
-			"  saber sys --disk-warn 80",
-			"  saber sys --json",
+			"  tbox sys",
+			"  tbox sys --disk-warn 80",
+			"  tbox sys --json",
 		}, "\n"),
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {

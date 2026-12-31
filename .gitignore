@@ -7,7 +7,7 @@
 *.dll
 *.so
 *.dylib
-/saber
+/tbox
 
 # Test & coverage artifacts
 *.test
@@ -26,3 +26,7 @@ Thumbs.db
 *.swp
 *.swo
 *~
+
+# other
+promo/
+.codebuddy/

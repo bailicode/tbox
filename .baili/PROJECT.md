@@ -1,10 +1,10 @@
-# 项目概览：Saber v2
+# 项目概览：Tbox v2
 
 ## 一句话定位
 面向开发者与运维工程师的纯命令行（Pure-CLI）、零 CGO、跨平台（Windows / Linux / macOS）日常研发与系统运维工具箱。
 
 ## 核心闭环（v2 已交付）
-1. 统一 CLI 底座：单二进制 `saber` 提供四大分组 16 个核心子命令、全局 `--json` / `--no-color` / `-q,--quiet` / `-d,--debug` 标志、标准退出码（0/1/2/3/4；`watch -t` 超时返回 124）以及内置 `version`（别名 `v`）、`completion`（`bash`/`zsh`/`fish`/`powershell`）。
+1. 统一 CLI 底座：单二进制 `tbox` 提供四大分组 16 个核心子命令、全局 `--json` / `--no-color` / `-q,--quiet` / `-d,--debug` 标志、标准退出码（0/1/2/3/4；`watch -t` 超时返回 124）以及内置 `version`（别名 `v`）、`completion`（`bash`/`zsh`/`fish`/`powershell`）。
 2. 四大领域 16 个核心子命令：
    - `net`（网络与服务）：`port`（含 `kill`）、`ip`（含 `pub`/`cidr`）、`probe`（含 `tcp`/`tcping`/`http`/`tls`/`dns`）、`proxy`、`fs`
    - `sys`（系统与进程）：`sys`、`ps`（含 `kill`）、`du`、`tail`、`watch`

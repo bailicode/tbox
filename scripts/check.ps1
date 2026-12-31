@@ -7,7 +7,7 @@ Push-Location $repoRoot
 $origGOOS = $env:GOOS
 $origGOARCH = $env:GOARCH
 $origCGO = $env:CGO_ENABLED
-$tmpDir = Join-Path ([System.IO.Path]::GetTempPath()) ("saber-check-" + [System.Guid]::NewGuid().ToString("N"))
+$tmpDir = Join-Path ([System.IO.Path]::GetTempPath()) ("tbox-check-" + [System.Guid]::NewGuid().ToString("N"))
 
 try {
     Write-Host "==> [1/5] Guardrail scan: checking internal/ for forbidden os.Exit / log.Fatal..."
@@ -62,16 +62,16 @@ try {
     foreach ($t in $targets) {
         $env:GOOS = $t.GOOS
         $env:GOARCH = $t.GOARCH
-        $outBin = Join-Path $tmpDir ("saber-" + $t.GOOS + "-" + $t.GOARCH + $t.Ext)
+        $outBin = Join-Path $tmpDir ("tbox-" + $t.GOOS + "-" + $t.GOARCH + $t.Ext)
         Write-Host "    Building $($t.GOOS)/$($t.GOARCH)..."
-        & go build -trimpath -ldflags "-s -w" -o $outBin ./cmd/saber
+        & go build -trimpath -ldflags "-s -w" -o $outBin ./cmd/tbox
         if ($LASTEXITCODE -ne 0) {
             Write-Host "[FAIL] Cross-build failed for $($t.GOOS)/$($t.GOARCH)" -ForegroundColor Red
             exit $LASTEXITCODE
         }
     }
 
-    Write-Host "[PASS] All Saber strict checks passed." -ForegroundColor Green
+    Write-Host "[PASS] All Tbox strict checks passed." -ForegroundColor Green
     exit 0
 }
 finally {

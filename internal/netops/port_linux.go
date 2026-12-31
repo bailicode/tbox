@@ -11,7 +11,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/bailicode/saber/internal/cli"
+	"github.com/bailicode/tbox/internal/cli"
 )
 
 func collectSockets(opts *cli.GlobalOptions, errW io.Writer) ([]PortEntry, error) {

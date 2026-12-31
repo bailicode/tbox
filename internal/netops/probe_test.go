@@ -17,7 +17,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/bailicode/saber/internal/cli"
+	"github.com/bailicode/tbox/internal/cli"
 )
 
 func TestProbeTCPAndTcpingAlias(t *testing.T) {
@@ -72,7 +72,7 @@ func TestProbeHTTP(t *testing.T) {
 		http.Redirect(w, r, "/done", http.StatusFound)
 	})
 	mux.HandleFunc("/done", func(w http.ResponseWriter, r *http.Request) {
-		if r.Header.Get("X-Saber-Probe") != "yes" {
+		if r.Header.Get("X-Tbox-Probe") != "yes" {
 			w.WriteHeader(http.StatusBadRequest)
 			return
 		}
@@ -85,7 +85,7 @@ func TestProbeHTTP(t *testing.T) {
 	stdout, _, code, err := execRootArgs(
 		t, nil,
 		"probe", "http", srv.URL+"/start",
-		"-H", "X-Saber-Probe: yes",
+		"-H", "X-Tbox-Probe: yes",
 		"--expect-status", "201",
 		"--json",
 	)
@@ -101,7 +101,7 @@ func TestProbeHTTP(t *testing.T) {
 	}
 
 	// Mismatched --expect-status -> ExitError
-	_, _, code, _ = execRootArgs(t, nil, "probe", "http", srv.URL+"/done", "-H", "X-Saber-Probe: yes", "--expect-status", "200")
+	_, _, code, _ = execRootArgs(t, nil, "probe", "http", srv.URL+"/done", "-H", "X-Tbox-Probe: yes", "--expect-status", "200")
 	if code != cli.ExitError {
 		t.Fatalf("expected ExitError on status mismatch, got %d", code)
 	}
@@ -125,11 +125,11 @@ func startCustomTLSServer(t *testing.T, notBefore, notAfter time.Time) (string, 
 	}
 	tmpl := &x509.Certificate{
 		SerialNumber: big.NewInt(42),
-		Subject:      pkix.Name{CommonName: "saber-test.local"},
-		Issuer:       pkix.Name{CommonName: "saber-ca.local"},
+		Subject:      pkix.Name{CommonName: "tbox-test.local"},
+		Issuer:       pkix.Name{CommonName: "tbox-ca.local"},
 		NotBefore:    notBefore,
 		NotAfter:     notAfter,
-		DNSNames:     []string{"saber-test.local", "localhost"},
+		DNSNames:     []string{"tbox-test.local", "localhost"},
 		IPAddresses:  []net.IP{net.ParseIP("127.0.0.1")},
 		KeyUsage:     x509.KeyUsageDigitalSignature | x509.KeyUsageKeyEncipherment,
 		ExtKeyUsage:  []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth},
@@ -179,7 +179,7 @@ func TestProbeTLS(t *testing.T) {
 	defer stopValid()
 
 	// 1. Self-signed without -k fails trust verification (ExitError) while still reporting cert metadata in JSON
-	untrustedOut, _, code, _ := execRootArgs(t, nil, "probe", "tls", validAddr, "--servername", "saber-test.local", "--json")
+	untrustedOut, _, code, _ := execRootArgs(t, nil, "probe", "tls", validAddr, "--servername", "tbox-test.local", "--json")
 	if code != cli.ExitError {
 		t.Fatalf("expected ExitError on self-signed cert without -k, got %d", code)
 	}
@@ -187,12 +187,12 @@ func TestProbeTLS(t *testing.T) {
 	if uErr := json.Unmarshal([]byte(untrustedOut), &rep); uErr != nil {
 		t.Fatalf("unmarshal TLSProbeReport: %v", uErr)
 	}
-	if !strings.Contains(rep.Subject, "saber-test.local") || rep.Verified {
+	if !strings.Contains(rep.Subject, "tbox-test.local") || rep.Verified {
 		t.Fatalf("unexpected untrusted TLSProbeReport: %+v", rep)
 	}
 
 	// 2. With -k and --warn-days 30 -> passes (60 days remaining >= 30)
-	okOut, _, code, err := execRootArgs(t, nil, "probe", "tls", validAddr, "-k", "--servername", "saber-test.local", "--warn-days", "30", "--json")
+	okOut, _, code, err := execRootArgs(t, nil, "probe", "tls", validAddr, "-k", "--servername", "tbox-test.local", "--warn-days", "30", "--json")
 	if err != nil || code != cli.ExitOK {
 		t.Fatalf("probe tls -k failed (code=%d): %v", code, err)
 	}

@@ -3,7 +3,7 @@ package devops
 import (
 	_ "time/tzdata"
 
-	"github.com/bailicode/saber/internal/cli"
+	"github.com/bailicode/tbox/internal/cli"
 )
 
 func init() {

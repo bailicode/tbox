@@ -36,7 +36,7 @@ func isValidGroup(groupID string) bool {
 	}
 }
 
-// Register adds a command builder under one of the four top-level Saber groups.
+// Register adds a command builder under one of the four top-level Tbox groups.
 func Register(groupID string, b Builder) {
 	if !isValidGroup(groupID) {
 		panic(fmt.Sprintf("cli.Register: invalid group ID %q", groupID))

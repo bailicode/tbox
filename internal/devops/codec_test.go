@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/bailicode/saber/internal/cli"
+	"github.com/bailicode/tbox/internal/cli"
 )
 
 func buildTestJWT(headerJSON, payloadJSON, sig string) string {
@@ -151,26 +151,26 @@ func TestCodecURL(t *testing.T) {
 
 func TestCodecHex(t *testing.T) {
 	// Lower & upper encode
-	lowOut, _, code, err := execRoot(t, "", false, "codec", "hex", "Saber")
-	if code != cli.ExitOK || err != nil || strings.TrimSpace(lowOut) != "5361626572" {
+	lowOut, _, code, err := execRoot(t, "", false, "codec", "hex", "Tbox")
+	if code != cli.ExitOK || err != nil || strings.TrimSpace(lowOut) != "54626f78" {
 		t.Fatalf("hex encode = %q (code=%d, err=%v)", lowOut, code, err)
 	}
-	upOut, _, code, err := execRoot(t, "", false, "codec", "hex", "--upper", "Saber?")
-	if code != cli.ExitOK || err != nil || strings.TrimSpace(upOut) != "53616265723F" {
+	upOut, _, code, err := execRoot(t, "", false, "codec", "hex", "--upper", "Tbox?")
+	if code != cli.ExitOK || err != nil || strings.TrimSpace(upOut) != "54626F783F" {
 		t.Fatalf("hex --upper = %q (code=%d, err=%v)", upOut, code, err)
 	}
 
 	// Flexible decode: 0x prefix, colons, spaces, hyphens, newlines
 	flexInputs := []string{
-		"0x5361626572",
-		"53:61:62:65:72",
-		"53-61-62-65-72",
-		"  0x53 0x61 0x62 0x65 0x72 \n",
+		"0x54626f78",
+		"54:62:6f:78",
+		"54-62-6f-78",
+		"  0x54 0x62 0x6f 0x78 \n",
 	}
 	for _, in := range flexInputs {
 		dec, _, code, err := execRoot(t, in, true, "codec", "hex", "-d")
-		if code != cli.ExitOK || err != nil || dec != "Saber" {
-			t.Fatalf("hex -d(%q) = %q (code=%d, err=%v), want 'Saber'", in, dec, code, err)
+		if code != cli.ExitOK || err != nil || dec != "Tbox" {
+			t.Fatalf("hex -d(%q) = %q (code=%d, err=%v), want 'Tbox'", in, dec, code, err)
 		}
 	}
 
@@ -219,7 +219,7 @@ func TestCodecJWTSnowflakeExpiryBearerAndAlgNone(t *testing.T) {
 		t.Fatalf("unexpected expiry status in jwt --json:\n%s", jsonOut)
 	}
 
-	// 2. --payload raw JSON output for piping into `saber json`
+	// 2. --payload raw JSON output for piping into `tbox json`
 	payOut, errOut, code, err := runJWT(&cli.GlobalOptions{}, "", false, "--payload", bearerToken)
 	if code != cli.ExitOK || err != nil || errOut != "" {
 		t.Fatalf("jwt --payload failed: code=%d err=%v stderr=%q", code, err, errOut)

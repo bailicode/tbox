@@ -16,10 +16,10 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/bailicode/saber/internal/cli"
+	"github.com/bailicode/tbox/internal/cli"
 )
 
-// WatchRunRecord captures a single execution iteration of `saber watch`.
+// WatchRunRecord captures a single execution iteration of `tbox watch`.
 type WatchRunRecord struct {
 	Run        int    `json:"run"`
 	StartedAt  string `json:"started_at"`
@@ -31,7 +31,7 @@ type WatchRunRecord struct {
 	Stderr     string `json:"stderr,omitempty"`
 }
 
-// WatchReport represents the structured `--json` payload for `saber watch`.
+// WatchReport represents the structured `--json` payload for `tbox watch`.
 type WatchReport struct {
 	Command   []string         `json:"command"`
 	Shell     bool             `json:"shell"`
@@ -40,7 +40,7 @@ type WatchReport struct {
 	Runs      []WatchRunRecord `json:"runs"`
 }
 
-// NewWatchCmd constructs the `saber watch` command.
+// NewWatchCmd constructs the `tbox watch` command.
 func NewWatchCmd(opts *cli.GlobalOptions) *cobra.Command {
 	var (
 		interval  time.Duration
@@ -57,9 +57,9 @@ func NewWatchCmd(opts *cli.GlobalOptions) *cobra.Command {
 		Short: "Execute a command periodically with change detection and exit conditions",
 		Long:  "Run a command on a fixed interval, printing run metadata headers to stderr and command output to stdout.\nWatch flags must come before <cmd>; everything after <cmd> is passed to the child unchanged.\nOn timeout or interrupt the whole child process tree is terminated.",
 		Example: strings.Join([]string{
-			"  saber watch -n 1s -c 5 \"echo hello\"",
-			"  saber watch --until-ok -n 500ms curl -fsS http://127.0.0.1:8080/health",
-			"  saber watch --on-change -n 2s git status -s",
+			"  tbox watch -n 1s -c 5 \"echo hello\"",
+			"  tbox watch --until-ok -n 500ms curl -fsS http://127.0.0.1:8080/health",
+			"  tbox watch --on-change -n 2s git status -s",
 		}, "\n"),
 		Args: cobra.MinimumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -193,7 +193,7 @@ func NewWatchCmd(opts *cli.GlobalOptions) *cobra.Command {
 	cmd.Flags().BoolVar(&onChange, "on-change", false, "Only emit output when stdout or stderr changes from the previous run")
 	cmd.Flags().BoolVar(&forceSh, "shell", false, "Force executing command via system shell (cmd.exe /C or sh -c)")
 	// Everything after the first positional (<cmd>) belongs to the child command,
-	// so `saber watch git status -s` passes `-s` to git instead of parsing it here.
+	// so `tbox watch git status -s` passes `-s` to git instead of parsing it here.
 	cmd.Flags().SetInterspersed(false)
 
 	return cmd

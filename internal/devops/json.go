@@ -17,7 +17,7 @@ import (
 	"github.com/spf13/cobra"
 	"gopkg.in/yaml.v3"
 
-	"github.com/bailicode/saber/internal/cli"
+	"github.com/bailicode/tbox/internal/cli"
 )
 
 type objectMember struct {
@@ -88,7 +88,7 @@ type jsonValidateResult struct {
 	Column int    `json:"column,omitempty"`
 }
 
-// NewJSONCmd builds the `saber json` formatter, minifier, path query, validator, and YAML converter command.
+// NewJSONCmd builds the `tbox json` formatter, minifier, path query, validator, and YAML converter command.
 func NewJSONCmd(opts *cli.GlobalOptions) *cobra.Command {
 	var (
 		filePath string
@@ -108,12 +108,12 @@ func NewJSONCmd(opts *cli.GlobalOptions) *cobra.Command {
 		Long: "Terminal & pipe JSON toolkit preserving 64-bit snowflake integer precision via json.Number. " +
 			"Supports pretty-printing, minification, dot/bracket path queries (e.g. data.items[0].id, items.#), " +
 			"raw scalar extraction (-r), syntax validation, and lossless JSON <-> YAML conversion.",
-		Example: "  echo '{\"id\":1872509384759283713,\"b\":1,\"a\":2}' | saber json --sort-keys\n" +
-			"  saber json -f config.json -g data.items[0].id -r\n" +
-			"  saber json '{\"items\":[\"x\",\"y\"]}' -g 'items.#' -r\n" +
-			"  saber json -f app.json --to-yaml\n" +
-			"  saber json --from-yaml -f config.yaml\n" +
-			"  saber json --validate -f payload.json",
+		Example: "  echo '{\"id\":1872509384759283713,\"b\":1,\"a\":2}' | tbox json --sort-keys\n" +
+			"  tbox json -f config.json -g data.items[0].id -r\n" +
+			"  tbox json '{\"items\":[\"x\",\"y\"]}' -g 'items.#' -r\n" +
+			"  tbox json -f app.json --to-yaml\n" +
+			"  tbox json --from-yaml -f config.yaml\n" +
+			"  tbox json --validate -f payload.json",
 		Args: cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if indent < 0 || indent > 32 {
@@ -242,9 +242,9 @@ func readJSONCommandInput(filePath string, args []string, in io.Reader) ([]byte,
 	return cli.ReadInputArgOrStdin(args, in)
 }
 
-// positionalArgAsFile lets `saber json config.json` read a file when the positional argument
+// positionalArgAsFile lets `tbox json config.json` read a file when the positional argument
 // is not itself a valid JSON literal (or, in YAML mode, is a single-line token) and names an
-// existing regular file. Literal JSON input always wins so `saber json '{"a":1}'` is unambiguous.
+// existing regular file. Literal JSON input always wins so `tbox json '{"a":1}'` is unambiguous.
 func positionalArgAsFile(arg string, yamlMode bool) ([]byte, bool) {
 	if arg == "" || strings.ContainsAny(arg, "\r\n") {
 		return nil, false

@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/bailicode/saber/internal/cli"
+	"github.com/bailicode/tbox/internal/cli"
 )
 
 func execRootArgs(t *testing.T, stdin io.Reader, args ...string) (string, string, int, error) {
@@ -171,7 +171,7 @@ Active Connections
 	ssFixture := `Netid State  Recv-Q Send-Q Local Address:Port  Peer Address:Port Process
 udp   UNCONN 0      0      127.0.0.53%lo:53    0.0.0.0:*         users:(("systemd-resolve",pid=612,fd=13))
 tcp   LISTEN 0      511          0.0.0.0:80    0.0.0.0:*         users:(("nginx",pid=1234,fd=6))
-tcp   LISTEN 0      128             [::]:8080     [::]:*         users:(("saber",pid=9001,fd=8))
+tcp   LISTEN 0      128             [::]:8080     [::]:*         users:(("tbox",pid=9001,fd=8))
 `
 	ssEntries, err := parseSS(ssFixture)
 	if err != nil {
@@ -219,7 +219,7 @@ func TestPortValidationAndKillGuards(t *testing.T) {
 }
 
 func TestHelperPortChild(t *testing.T) {
-	if os.Getenv("SABER_TEST_PORT_CHILD") != "1" {
+	if os.Getenv("TBOX_TEST_PORT_CHILD") != "1" {
 		return
 	}
 	ln, err := net.Listen("tcp", "127.0.0.1:0")
@@ -244,7 +244,7 @@ func TestPortCommandLiveAndSubprocessKill(t *testing.T) {
 	selfPort := selfLn.Addr().(*net.TCPAddr).Port
 	selfPortStr := strconv.Itoa(selfPort)
 
-	// Verify `saber port <selfPort> --check --json`
+	// Verify `tbox port <selfPort> --check --json`
 	stdout, _, code, err := execRootArgs(t, nil, "port", selfPortStr, "--check", "--json")
 	if err != nil || code != cli.ExitOK {
 		t.Fatalf("port %s --check failed (code=%d): %v", selfPortStr, code, err)
@@ -257,13 +257,13 @@ func TestPortCommandLiveAndSubprocessKill(t *testing.T) {
 		t.Fatalf("expected own PID %d on port %d, got %+v", os.Getpid(), selfPort, inspected)
 	}
 
-	// Verify `saber port --check` without arg -> ExitUsage
+	// Verify `tbox port --check` without arg -> ExitUsage
 	_, _, code, _ = execRootArgs(t, nil, "port", "--check")
 	if code != cli.ExitUsage {
 		t.Fatalf("port --check without arg code = %d, want %d", code, cli.ExitUsage)
 	}
 
-	// Verify `saber port kill <selfPort> -y` refuses os.Getpid() with ExitConflict!
+	// Verify `tbox port kill <selfPort> -y` refuses os.Getpid() with ExitConflict!
 	_, _, code, _ = execRootArgs(t, nil, "port", "kill", selfPortStr, "-y")
 	if code != cli.ExitConflict {
 		t.Fatalf("port kill selfPort code = %d, want %d (ExitConflict)", code, cli.ExitConflict)
@@ -271,7 +271,7 @@ func TestPortCommandLiveAndSubprocessKill(t *testing.T) {
 
 	// 2. Spawn helper child process with its own listening port
 	child := exec.Command(os.Args[0], "-test.run=^TestHelperPortChild$")
-	child.Env = append(os.Environ(), "SABER_TEST_PORT_CHILD=1")
+	child.Env = append(os.Environ(), "TBOX_TEST_PORT_CHILD=1")
 	childOut, err := child.StdoutPipe()
 	if err != nil {
 		t.Fatalf("StdoutPipe: %v", err)

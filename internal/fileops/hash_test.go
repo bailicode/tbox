@@ -10,7 +10,7 @@ import (
 	"time"
 	"unicode/utf16"
 
-	"github.com/bailicode/saber/internal/cli"
+	"github.com/bailicode/tbox/internal/cli"
 )
 
 const (
@@ -110,7 +110,7 @@ func TestHashCheckGNUAndBSDAndUTF16(t *testing.T) {
 	writeTestFile(t, filepath.Join(tmp, "one.txt"), vecInput, time.Time{})
 	writeTestFile(t, filepath.Join(tmp, "sub", "two.txt"), "hello world", time.Time{})
 
-	// 1. Round-trip: generate sums with `saber hash`, then verify with `saber hash -c`
+	// 1. Round-trip: generate sums with `tbox hash`, then verify with `tbox hash -c`
 	sumsOut, _, code, _ := execRoot(t, "", "hash", "one.txt", "sub/two.txt")
 	if code != cli.ExitOK {
 		t.Fatalf("generate sums failed: %d", code)

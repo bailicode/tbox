@@ -47,7 +47,7 @@ for item in "${TARGETS[@]}"; do
   IFS='/' read -r goos goarch ext <<< "$item"
   echo "    Building ${goos}/${goarch}..."
   CGO_ENABLED=0 GOOS="$goos" GOARCH="$goarch" \
-    go build -trimpath -ldflags "-s -w" -o "${TMP_DIR}/saber-${goos}-${goarch}${ext}" ./cmd/saber
+    go build -trimpath -ldflags "-s -w" -o "${TMP_DIR}/tbox-${goos}-${goarch}${ext}" ./cmd/tbox
 done
 
-echo "[PASS] All Saber strict checks passed."
+echo "[PASS] All Tbox strict checks passed."

@@ -12,16 +12,16 @@ import (
 	"testing"
 	"time"
 
-	"github.com/bailicode/saber/internal/cli"
+	"github.com/bailicode/tbox/internal/cli"
 )
 
-// TestWatchHelperProcess acts as a deterministic cross-platform target command for `saber watch` tests.
+// TestWatchHelperProcess acts as a deterministic cross-platform target command for `tbox watch` tests.
 func TestWatchHelperProcess(_ *testing.T) {
-	mode := os.Getenv("SABER_WATCH_HELPER_MODE")
+	mode := os.Getenv("TBOX_WATCH_HELPER_MODE")
 	if mode == "" {
 		return
 	}
-	stateFile := os.Getenv("SABER_WATCH_STATE_FILE")
+	stateFile := os.Getenv("TBOX_WATCH_STATE_FILE")
 	runIdx := bumpHelperCounter(stateFile)
 
 	switch mode {
@@ -63,7 +63,7 @@ func TestWatchHelperProcess(_ *testing.T) {
 		os.Exit(0)
 
 	case "grandchild-sleep":
-		if pidFile := os.Getenv("SABER_WATCH_PID_FILE"); pidFile != "" {
+		if pidFile := os.Getenv("TBOX_WATCH_PID_FILE"); pidFile != "" {
 			_ = os.WriteFile(pidFile, []byte(strconv.Itoa(os.Getpid())), 0o644)
 		}
 		time.Sleep(8 * time.Second)
@@ -88,8 +88,8 @@ func TestWatchCountQuietShellAndStdoutPurity(t *testing.T) {
 		t.Fatalf("os.Executable: %v", err)
 	}
 	stateFile := filepath.Join(t.TempDir(), "counter.txt")
-	t.Setenv("SABER_WATCH_HELPER_MODE", "echo")
-	t.Setenv("SABER_WATCH_STATE_FILE", stateFile)
+	t.Setenv("TBOX_WATCH_HELPER_MODE", "echo")
+	t.Setenv("TBOX_WATCH_STATE_FILE", stateFile)
 
 	// 1. Direct multi-arg exec: headers go to stderr, stdout is pure command output
 	root := cli.NewRootCmd()
@@ -98,7 +98,7 @@ func TestWatchCountQuietShellAndStdoutPurity(t *testing.T) {
 	root.SetErr(&errBuf)
 	root.SetArgs([]string{"watch", "-n", "15ms", "-c", "3", "--", exe, "-test.run=^TestWatchHelperProcess$"})
 	if err := root.Execute(); err != nil {
-		t.Fatalf("saber watch -c 3 failed: %v", err)
+		t.Fatalf("tbox watch -c 3 failed: %v", err)
 	}
 	if got := outBuf.String(); got != "tick-1\ntick-2\ntick-3\n" {
 		t.Fatalf("unexpected watch stdout: %q", got)
@@ -117,7 +117,7 @@ func TestWatchCountQuietShellAndStdoutPurity(t *testing.T) {
 	qRoot.SetErr(&errBuf)
 	qRoot.SetArgs([]string{"-q", "watch", "-n", "10ms", "-c", "2", "--", exe, "-test.run=^TestWatchHelperProcess$"})
 	if err := qRoot.Execute(); err != nil {
-		t.Fatalf("saber -q watch failed: %v", err)
+		t.Fatalf("tbox -q watch failed: %v", err)
 	}
 	if errBuf.Len() != 0 {
 		t.Fatalf("expected empty stderr in -q mode, got: %q", errBuf.String())
@@ -134,7 +134,7 @@ func TestWatchCountQuietShellAndStdoutPurity(t *testing.T) {
 	shRoot.SetErr(&errBuf)
 	shRoot.SetArgs([]string{"watch", "-c", "1", "-n", "10ms", "echo hello-watch-shell"})
 	if err := shRoot.Execute(); err != nil {
-		t.Fatalf("saber watch shell failed: %v", err)
+		t.Fatalf("tbox watch shell failed: %v", err)
 	}
 	if !strings.Contains(outBuf.String(), "hello-watch-shell") {
 		t.Fatalf("unexpected shell stdout: %q", outBuf.String())
@@ -146,8 +146,8 @@ func TestWatchPassesChildFlagsThroughWithoutDoubleDash(t *testing.T) {
 	if err != nil {
 		t.Fatalf("os.Executable: %v", err)
 	}
-	t.Setenv("SABER_WATCH_HELPER_MODE", "args")
-	t.Setenv("SABER_WATCH_STATE_FILE", filepath.Join(t.TempDir(), "args.txt"))
+	t.Setenv("TBOX_WATCH_HELPER_MODE", "args")
+	t.Setenv("TBOX_WATCH_STATE_FILE", filepath.Join(t.TempDir(), "args.txt"))
 
 	// No `--` before <cmd>: `-test.run`, `-s`, `--flag` must all reach the child untouched.
 	root := cli.NewRootCmd()
@@ -173,9 +173,9 @@ func TestWatchTimeoutKillsShellGrandchildTree(t *testing.T) {
 		t.Fatalf("os.Executable: %v", err)
 	}
 	pidFile := filepath.Join(t.TempDir(), "grandchild.pid")
-	t.Setenv("SABER_WATCH_HELPER_MODE", "grandchild-sleep")
-	t.Setenv("SABER_WATCH_STATE_FILE", filepath.Join(t.TempDir(), "gc.txt"))
-	t.Setenv("SABER_WATCH_PID_FILE", pidFile)
+	t.Setenv("TBOX_WATCH_HELPER_MODE", "grandchild-sleep")
+	t.Setenv("TBOX_WATCH_STATE_FILE", filepath.Join(t.TempDir(), "gc.txt"))
+	t.Setenv("TBOX_WATCH_PID_FILE", pidFile)
 
 	// Forced shell mode: the helper runs as a grandchild under cmd.exe / sh.
 	// No regex anchors: `^` is cmd.exe's escape character.
@@ -244,8 +244,8 @@ func TestWatchOnChangeUntilOKUntilFailAndTimeout(t *testing.T) {
 	// 1. --on-change (text & --json)
 	{
 		stateFile := filepath.Join(t.TempDir(), "chg.txt")
-		t.Setenv("SABER_WATCH_HELPER_MODE", "on-change")
-		t.Setenv("SABER_WATCH_STATE_FILE", stateFile)
+		t.Setenv("TBOX_WATCH_HELPER_MODE", "on-change")
+		t.Setenv("TBOX_WATCH_STATE_FILE", stateFile)
 
 		root := cli.NewRootCmd()
 		var outBuf bytes.Buffer
@@ -281,8 +281,8 @@ func TestWatchOnChangeUntilOKUntilFailAndTimeout(t *testing.T) {
 	// 2. --until-ok stops as soon as command exits 0 (run #3) and exits 0
 	{
 		stateFile := filepath.Join(t.TempDir(), "ok.txt")
-		t.Setenv("SABER_WATCH_HELPER_MODE", "until-ok")
-		t.Setenv("SABER_WATCH_STATE_FILE", stateFile)
+		t.Setenv("TBOX_WATCH_HELPER_MODE", "until-ok")
+		t.Setenv("TBOX_WATCH_STATE_FILE", stateFile)
 
 		root := cli.NewRootCmd()
 		var outBuf bytes.Buffer
@@ -300,8 +300,8 @@ func TestWatchOnChangeUntilOKUntilFailAndTimeout(t *testing.T) {
 	// 3. --until-fail stops on run #2 and propagates exact non-zero exit code (7)
 	{
 		stateFile := filepath.Join(t.TempDir(), "fail.txt")
-		t.Setenv("SABER_WATCH_HELPER_MODE", "until-fail")
-		t.Setenv("SABER_WATCH_STATE_FILE", stateFile)
+		t.Setenv("TBOX_WATCH_HELPER_MODE", "until-fail")
+		t.Setenv("TBOX_WATCH_STATE_FILE", stateFile)
 
 		root := cli.NewRootCmd()
 		var outBuf bytes.Buffer
@@ -319,8 +319,8 @@ func TestWatchOnChangeUntilOKUntilFailAndTimeout(t *testing.T) {
 
 	// 4. -t/--timeout kills slow command promptly without hanging
 	{
-		t.Setenv("SABER_WATCH_HELPER_MODE", "slow")
-		t.Setenv("SABER_WATCH_STATE_FILE", filepath.Join(t.TempDir(), "slow.txt"))
+		t.Setenv("TBOX_WATCH_HELPER_MODE", "slow")
+		t.Setenv("TBOX_WATCH_STATE_FILE", filepath.Join(t.TempDir(), "slow.txt"))
 
 		start := time.Now()
 		root := cli.NewRootCmd()

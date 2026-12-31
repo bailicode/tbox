@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Tbox">
+  <style>.bg{fill:#f7f8f6}.fg{fill:#11181c}@media(prefers-color-scheme:dark){.bg{fill:#0d1114}.fg{fill:#f0f4f6}}</style>
+  <rect x="1" y="1" width="62" height="62" rx="14" class="bg" stroke="#11181c" stroke-opacity=".18"/>
+  <g transform="translate(8 8) scale(0.3)" class="fg">
+    <path d="M 30 92 A 4 4 0 0 1 26 88 L 26 60 A 34 34 0 0 1 60 26 L 130 26 A 4 4 0 0 1 134 30 L 134 46 A 4 4 0 0 1 130 50 L 60 50 A 10 10 0 0 0 50 60 L 50 88 A 4 4 0 0 1 46 92 Z"/>
+    <path d="M 130 68 A 4 4 0 0 1 134 72 L 134 100 A 34 34 0 0 1 100 134 L 30 134 A 4 4 0 0 1 26 130 L 26 114 A 4 4 0 0 1 30 110 L 100 110 A 10 10 0 0 0 110 100 L 110 72 A 4 4 0 0 1 114 68 Z"/>
+    <circle cx="80" cy="80" r="14" fill-opacity=".45"/>
+  </g>
+</svg>

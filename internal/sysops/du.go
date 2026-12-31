@@ -15,7 +15,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/bailicode/saber/internal/cli"
+	"github.com/bailicode/tbox/internal/cli"
 )
 
 // DuDirEntry holds aggregated size metrics for a directory up to requested depth.
@@ -36,7 +36,7 @@ type DuFileEntry struct {
 	SizeHuman string `json:"size_human"`
 }
 
-// DuReport holds the complete scan result for `saber du`.
+// DuReport holds the complete scan result for `tbox du`.
 type DuReport struct {
 	Root          string        `json:"root"`
 	TotalBytes    uint64        `json:"total_bytes"`
@@ -59,7 +59,7 @@ type duScanOptions struct {
 	errW       io.Writer
 }
 
-// NewDuCmd constructs the `saber du` command.
+// NewDuCmd constructs the `tbox du` command.
 func NewDuCmd(opts *cli.GlobalOptions) *cobra.Command {
 	var (
 		maxDepth   int
@@ -74,10 +74,10 @@ func NewDuCmd(opts *cli.GlobalOptions) *cobra.Command {
 		Short: "Fast concurrent directory size ranking and Top-N largest files scanner",
 		Long:  "Scan directory disk usage concurrently while safely skipping symlinks, NTFS junctions/reparse points, and inaccessible paths.",
 		Example: strings.Join([]string{
-			"  saber du",
-			"  saber du . --depth 2 --top 15",
-			"  saber du /var/log --min-size 10MB --ext .log,.gz",
-			"  saber du . --exclude node_modules,.git,dist --json",
+			"  tbox du",
+			"  tbox du . --depth 2 --top 15",
+			"  tbox du /var/log --min-size 10MB --ext .log,.gz",
+			"  tbox du . --exclude node_modules,.git,dist --json",
 		}, "\n"),
 		Args: cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {

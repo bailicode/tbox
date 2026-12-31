@@ -138,7 +138,7 @@ func TestCobraErrorMappingAndExecute(t *testing.T) {
 		_ = rPipe.Close()
 	})
 
-	os.Args = []string{"saber", "--unknown-global-flag"}
+	os.Args = []string{"tbox", "--unknown-global-flag"}
 	code := Execute()
 	_ = wPipe.Close()
 	os.Stderr = origStderr
@@ -286,7 +286,7 @@ func TestVersionAndCompletionCommands(t *testing.T) {
 	root.SetOut(&textOut)
 	root.SetArgs([]string{"version"})
 	if err := root.Execute(); err != nil {
-		t.Fatalf("saber version failed: %v", err)
+		t.Fatalf("tbox version failed: %v", err)
 	}
 	gotText := textOut.String()
 	for _, want := range []string{Version, Commit, runtime.GOOS, runtime.GOARCH} {
@@ -301,7 +301,7 @@ func TestVersionAndCompletionCommands(t *testing.T) {
 	rootJSON.SetOut(&jsonOut)
 	rootJSON.SetArgs([]string{"v", "--json"})
 	if err := rootJSON.Execute(); err != nil {
-		t.Fatalf("saber v --json failed: %v", err)
+		t.Fatalf("tbox v --json failed: %v", err)
 	}
 	var parsed map[string]string
 	if err := json.Unmarshal(jsonOut.Bytes(), &parsed); err != nil {
@@ -318,7 +318,7 @@ func TestVersionAndCompletionCommands(t *testing.T) {
 	rootComp.SetOut(&compOut)
 	rootComp.SetArgs([]string{"completion", "powershell"})
 	if err := rootComp.Execute(); err != nil {
-		t.Fatalf("saber completion powershell failed: %v", err)
+		t.Fatalf("tbox completion powershell failed: %v", err)
 	}
 	if compOut.Len() == 0 {
 		t.Fatal("completion powershell produced empty output")
