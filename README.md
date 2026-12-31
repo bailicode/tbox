@@ -1,5 +1,23 @@
+<!-- 方式 B：顶部高清自适应横幅（1280×360，GitHub 暗/亮自动切换） -->
+<p align="center"><a href="README.md">简体中文</a> · <a href="README.en.md">English</a> · <a href="README.ja.md">日本語</a></p>
 <p align="center">
-  <img src="./assets/readme/hero.svg" width="100%" alt="Tbox（命令行程序 tbox）：16 个高频研发与运维命令，一个零 CGO 单二进制跨平台工具箱">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/png/readme-banner-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="./assets/png/readme-banner-light.png">
+    <img alt="Tbox Banner" src="./assets/png/readme-banner-dark.png" width="100%">
+  </picture>
+</p>
+<p align="center">
+  <a href="https://github.com/bailicode/tbox/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/bailicode/tbox?display_name=tag&sort=semver&label=release&logo=github"></a>&nbsp;
+  <a href="https://github.com/bailicode/tbox/releases/latest"><img alt="Latest Release Date" src="https://img.shields.io/github/release-date/bailicode/tbox?label=updated&logo=github"></a>&nbsp;
+  <img alt="Go Version" src="https://img.shields.io/badge/Go-1.25%2B-00ADD8?logo=go&logoColor=white">&nbsp;
+  <a href="LICENSE"><img alt="License" src="https://img.shields.io/github/license/bailicode/tbox?label=license"></a>&nbsp;
+  <img alt="Platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-F9D000?logo=apple&logoColor=black">&nbsp;
+  <a href="https://github.com/bailicode/homebrew-tap"><img alt="Homebrew" src="https://img.shields.io/badge/homebrew-bailicode%2Ftap-EE4E26?logo=homebrew&logoColor=white"></a>&nbsp;
+  <img alt="CGO" src="https://img.shields.io/badge/CGO-0%20%28纯静态%29-30B980">
+</p>
+<p align="center">
+  <a href="https://github.com/bailicode/tbox">官网 / GitHub</a> · <a href="https://github.com/bailicode/tbox/releases">Releases</a> · <a href="https://github.com/bailicode/tbox/issues">反馈 Issues</a> · <a href="https://github.com/bailicode/tbox/blob/main/LICENSE">MIT License</a>
 </p>
 
 ## 安装

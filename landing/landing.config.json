@@ -31,9 +31,9 @@
     "langSwitch": true
   },
   "assets": {
-    "logo": "",
+    "logo": "assets/svg/logo-app-icon.svg",
     "hero": "assets/readme/hero.svg",
-    "favicon": ""
+    "favicon": "assets/svg/logo-app-icon.svg"
   },
   "hero": {
     "promise": "16 个研发与运维命令，收进一个零 CGO 二进制",

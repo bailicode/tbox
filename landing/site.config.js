@@ -32,9 +32,9 @@ export const SITE = {
     "langSwitch": true
   },
   "assets": {
-    "logo": "",
+    "logo": "./assets/logo-logo-app-icon.svg",
     "hero": "./assets/hero-hero.svg",
-    "favicon": "./favicon.svg"
+    "favicon": "./assets/favicon-logo-app-icon.svg"
   },
   "hero": {
     "promise": "16 个研发与运维命令，收进一个零 CGO 二进制",

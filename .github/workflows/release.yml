@@ -21,12 +21,12 @@ jobs:
       version: ${{ steps.meta.outputs.version }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
       - name: Setup Go
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
           cache: true
@@ -52,7 +52,7 @@ jobs:
         run: bash scripts/package.sh "${{ steps.meta.outputs.version }}"
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ steps.meta.outputs.tag }}
           generate_release_notes: true
@@ -82,7 +82,7 @@ jobs:
           fi
 
       - name: Upload winget manifests
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: winget-manifests
           path: dist/winget/bailicode.tbox/
@@ -97,7 +97,7 @@ jobs:
     steps:
       - name: Download generated manifests
         if: ${{ env.WINGET_TOKEN != '' }}
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: winget-manifests
           path: winget-manifests

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  /* README 横幅模板：assets/png/readme-banner[-dark|-light][-en|-ja].png
+     渲染：chrome --headless=new --screenshot=out.png --window-size=1280,360 --default-background-color=00000000 --hide-scrollbars "banner.html?lang=en&theme=dark" */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1280px; height: 360px; overflow: hidden; background: transparent; }
+  .card {
+    position: relative; width: 1280px; height: 360px; border-radius: 28px; overflow: hidden;
+    display: flex; align-items: center;
+  }
+  .theme-dark .card { background: radial-gradient(1100px 760px at 1180px -180px, #3d2a10 0%, #22180b 34%, #0d0f14 68%) #0d0f14; }
+  .theme-light .card { background: radial-gradient(1100px 760px at 1180px -180px, #f4e3c8 0%, #efe6d6 40%, #f2f3f5 72%) #f2f3f5; }
+
+  .logo { position: absolute; left: 88px; top: 90px; width: 180px; height: 180px; }
+
+  .copy { position: absolute; left: 320px; top: 0; height: 360px; display: flex; flex-direction: column; justify-content: center; }
+  .bar { width: 90px; height: 8px; border-radius: 4px; background: #f59e0b; margin-bottom: 22px; }
+  .title { font: 700 64px/1.05 'Segoe UI', 'Meiryo', 'Yu Gothic UI', sans-serif; color: #f2f4f8; margin-bottom: 18px; }
+  .theme-light .title { color: #171a1f; }
+  .repo { font: 700 22px/1 'Cascadia Mono', Consolas, monospace; letter-spacing: 6px; color: #d98e06; margin-bottom: 24px; }
+  .theme-light .repo { color: #c87d0a; }
+  .tagline { font: 400 27px/1.35 'Segoe UI', 'Meiryo', 'Yu Gothic UI', sans-serif; color: #b6bdc8; }
+  .theme-light .tagline { color: #4a5563; }
+</style>
+</head>
+<body>
+<div id="app" class="theme-dark">
+  <div class="card">
+    <img class="logo" src="../svg/logo-app-icon.svg" alt="Tbox logo">
+    <div class="copy">
+      <div class="bar"></div>
+      <div class="title">Tbox</div>
+      <div class="repo">TBOX · BAILICODE/TBOX</div>
+      <div class="tagline">16 个高频研发与运维命令，一个零 CGO 单二进制跨平台工具箱</div>
+    </div>
+  </div>
+</div>
+<script>
+  const q = new URLSearchParams(location.search);
+  const TAGLINES = {
+    'zh': '16 个高频研发与运维命令，一个零 CGO 单二进制跨平台工具箱',
+    'en': '16 everyday dev & ops commands in one zero-CGO static binary',
+    'ja': '16 の開発・運用コマンドを 1 つの CGO 無し静的バイナリに'
+  };
+  const lang = q.get('lang') || 'zh';
+  const theme = q.get('theme') || 'dark';
+  const app = document.getElementById('app');
+  app.className = 'theme-' + theme;
+  document.documentElement.lang = lang;
+  document.querySelector('.tagline').textContent = TAGLINES[lang] || TAGLINES['zh'];
+</script>
+</body>
+</html>
