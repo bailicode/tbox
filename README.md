@@ -2,54 +2,19 @@
   <img src="./assets/readme/hero.svg" width="100%" alt="Tbox（命令行程序 tbox）：16 个高频研发与运维命令，一个零 CGO 单二进制跨平台工具箱">
 </p>
 
-# Tbox
-
-纯 Go、零 CGO 的跨平台命令行工具箱，命令行程序名为 `tbox`，仓库地址 [github.com/bailicode/tbox](https://github.com/bailicode/tbox)。
-
 ## 安装
 
-### macOS / Linux
-
-Homebrew（推荐，支持 `brew upgrade` 自动升级）：
-
 ```bash
+# macOS / Linux（Homebrew 或一键脚本）
 brew install bailicode/tap/tbox
-```
-
-一键安装脚本（自动识别系统与架构并校验 SHA256，无需 Go 环境）：
-
-```bash
 curl -fsSL https://raw.githubusercontent.com/bailicode/tbox/main/install.sh | sh
-```
 
-可选环境变量：`TBOX_VERSION=2.0.0` 指定版本，`TBOX_INSTALL_DIR="$HOME/.local/bin"` 指定安装目录（默认 `/usr/local/bin`，不可写时自动回退到 `~/.local/bin`）。
-
-### Windows
-
-winget：
-
-```powershell
+# Windows
 winget install --id bailicode.tbox --exact
-```
 
-### 源码与本地构建
-
-需要 Go 1.25+：
-
-```bash
+# 需 Go 1.25+
 go install github.com/bailicode/tbox/cmd/tbox@latest
 ```
-
-源码构建（Windows / Linux / macOS × amd64 / arm64，共 6 个静态产物）：
-
-```bash
-./scripts/build.sh build     # 或 .\scripts\build.bat build
-./scripts/build.sh all       # 或 .\scripts\build.bat all（交叉编译 6 平台）
-```
-
-### 发布（维护者）
-
-`git tag v2.0.0 && git push origin v2.0.0` 触发 `.github/workflows/release.yml`：构建 6 平台归档与 `checksums.txt`、创建 GitHub Release，并在配置密钥后自动更新 Homebrew tap 与提交 winget-pkgs PR。仓库 Actions Secrets 需配置 `HOMEBREW_TAP_TOKEN`（fine-grained PAT，仅授权 `bailicode/homebrew-tap` 的 `Contents: Read and write`）和 `WINGET_TOKEN`（classic PAT，勾 `public_repo`；winget-pkgs 首次提交需手动走一次 OAuth 审核）。
 
 ## 快速上手
 
@@ -73,12 +38,141 @@ tbox ts -7d --sec                 # 7 天前的时间戳
 
 另有 `version`（别名 `v`）与 `completion`（bash / zsh / fish / powershell）。
 
-## 约定
+<details>
+<summary>命令详解与常用示例</summary>
 
-- **管道友好**：业务结果写 `stdout`，错误、警告与调试信息写 `stderr`；所有命令支持 `--json` 输出结构化结果，另有 `-q/--quiet`、`--no-color`、`-d/--debug`。
-- **安全默认**：`port kill`、`ps kill` 拒绝终止系统关键进程与自身；非交互环境必须显式传 `-y`，否则退出码 `4`。
-- **退出码**：`0` 成功 · `1` 运行错误 · `2` 用法错误 · `3` 冲突或策略拒绝 · `4` 取消 · `124` 超时。
+### 网络与服务
 
-## License
+#### `port` — 端口占用与安全终止
 
-MIT License，详见 [LICENSE](LICENSE)。
+```bash
+tbox port --tcp --filter nginx
+tbox port kill 8080 -y -f
+```
+
+#### `ip` — 网卡、公网出口与 CIDR
+
+```bash
+tbox ip -s
+tbox ip pub -t 5s --json
+tbox ip cidr 10.0.0.0/22
+```
+
+#### `probe` — TCP / HTTP / TLS / DNS 诊断
+
+```bash
+tbox probe tcping 127.0.0.1:6379 -c 5 -i 300ms
+tbox probe http https://api.github.com -X GET --expect-status 200
+tbox probe tls github.com --warn-days 30
+tbox probe dns github.com --type A,AAAA,MX,TXT
+```
+
+#### `proxy` — 双向 TCP 端口转发
+
+```bash
+tbox proxy -l 5555 -r 5174
+tbox proxy -l 127.0.0.1:13306 -r 10.0.0.20:3306 --idle-timeout 5m --max-conns 64
+```
+
+#### `fs` — 本地 HTTP 静态服务
+
+```bash
+tbox fs .
+tbox fs ./dist --lan -p 8080 --auth admin:secret
+tbox fs ./inbox --lan --upload       # curl -T ./report.tar.gz http://<LAN-IP>:7000/upload/report.tar.gz
+```
+
+### 系统与进程
+
+#### `sys` — 宿主机健康快照
+
+```bash
+tbox sys --disk-warn 80 --json
+```
+
+#### `ps` — 进程检索与安全终止
+
+```bash
+tbox ps node --sort mem -n 10
+tbox ps "python|go" --regex --sort cpu
+tbox ps kill node --all -y -f
+```
+
+#### `du` — 目录体积排行与大文件扫描
+
+```bash
+tbox du . -L 2 --top 15 --exclude node_modules,.git,dist
+tbox du /var/log --min-size 10MB --ext .log,.gz
+```
+
+#### `tail` — 日志尾部读取与实时追踪
+
+```bash
+tbox tail app.log -n 50
+tbox tail app.log -f --grep "ERROR|WARN" -i
+tbox tail access.log -f -v "healthcheck" --max-time 30s
+```
+
+#### `watch` — 周期执行与状态等待
+
+```bash
+tbox watch --until-ok -n 500ms curl -fsS http://127.0.0.1:8080/health
+tbox watch --on-change -n 2s git status -s
+tbox watch -n 1s -c 5 -t 2s --shell "date && uptime"
+```
+
+### 文件与安全
+
+#### `cp` — 条件筛选与安全批量复制
+
+```bash
+tbox cp ./logs ./backup --ext .log --after 7d --min-size 1MB --dry-run
+tbox cp ./assets ./flat-out --glob "**/*.png" --flat --on-conflict skip
+```
+
+#### `hash` — 多算法摘要计算与校验
+
+```bash
+tbox hash release.tar.gz -a sha256,md5
+tbox hash -r ./dist > SHA256SUMS && tbox hash -c SHA256SUMS
+```
+
+#### `pass` — 密码、Token 与 UUID 生成
+
+```bash
+tbox pass -n 3 -l 24 --no-ambiguous
+tbox pass -t base64url -l 32 --prefix sk_
+tbox pass uuid -n 5 --v7
+```
+
+### 研发与数据
+
+#### `ts` — 时间戳、日期与时区互转
+
+```bash
+tbox ts 1735264000 --tz Asia/Shanghai
+tbox ts -7d --sec
+echo 1735264000123 | tbox ts --iso
+```
+
+#### `codec` — Base64 / URL / Hex 编解码与离线 JWT 解析
+
+```bash
+tbox codec b64 "hello world"
+echo "aGVsbG8gd29ybGQ=" | tbox codec b64 -d
+tbox codec url -d --query "hello+world%26x%3D1"
+tbox codec hex -d "68:65:6c:6c:6f"
+echo "$TOKEN" | tbox codec jwt --payload | tbox json -g uid -r
+```
+
+#### `json` — 精度无损 JSON 处理与 YAML 互转
+
+```bash
+echo '{"id":1872509384759283713,"b":1,"a":2}' | tbox json --sort-keys
+tbox json -g "data.items[0].id" -r -f payload.json
+tbox json -f app.json --to-yaml && tbox json -y -f config.yaml
+```
+
+</details>
+
+[GitHub](https://github.com/bailicode/tbox) · [MIT License](LICENSE)

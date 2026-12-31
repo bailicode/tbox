@@ -27,7 +27,7 @@ jobs:
 
       # Zero-build static site: no install/build step required.
 
-      - name: Setup GitHub Pages (enablement: true)
+      - name: "Setup GitHub Pages (enablement: true)"
         uses: actions/configure-pages@v5
         with:
           enablement: true
