@@ -55,10 +55,23 @@ jobs:
           test -f "$CF_OUTPUT_DIR/index.html" || { echo "::error::$CF_OUTPUT_DIR/index.html is missing"; exit 1; }
           echo "Static site ready: $CF_OUTPUT_DIR"
 
+      - name: Ensure Cloudflare Pages project exists
+        if: steps.env.outputs.ready == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ env.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ env.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if npx -y wrangler@4 pages project list | grep -qw "$CF_PROJECT_NAME"; then
+            echo "Pages project '$CF_PROJECT_NAME' already exists"
+          else
+            echo "Pages project '$CF_PROJECT_NAME' not found; creating..."
+            npx -y wrangler@4 pages project create "$CF_PROJECT_NAME" --production-branch="$CF_BRANCH"
+          fi
+
       - name: Deploy to Cloudflare Pages
         if: steps.env.outputs.ready == 'true'
         uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ env.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ env.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy ${{ env.CF_OUTPUT_DIR }} --project-name=${{ env.CF_PROJECT_NAME }} --branch=${{ env.CF_BRANCH }}
+          command: pages deploy ${{ env.CF_OUTPUT_DIR }} --project-name=${{ env.CF_PROJECT_NAME }} --branch=${{ env.CF_BRANCH }} --commit-dirty=true
